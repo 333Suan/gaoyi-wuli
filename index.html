@@ -1,0 +1,2244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="theme-color" content="#eff6ff">
+  <meta name="format-detection" content="telephone=no">
+  <title>高一物理学习平台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
+    canvas { display:block; border-radius:10px; background:#f8fafc; }
+    .no-tap { -webkit-tap-highlight-color: transparent; }
+    .sheet-title { font-size: 20px; font-weight: 700; text-align: center; }
+    .sheet-sub { font-size: 12px; color: #64748b; text-align: center; margin-top: 4px; }
+    .sheet-h { font-size: 14px; font-weight: 700; margin: 16px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #cbd5e1; }
+    /* 答案区过渡警示：屏幕上和打印出来都要醒目 */
+    .answer-warn {
+      page-break-before: always; page-break-inside: avoid;
+      border: 3px dashed #dc2626; border-radius: 10px;
+      padding: 18px 20px; margin: 6px 0 14px;
+      background: #fff5f5; text-align: center;
+    }
+    .answer-warn .aw-t { font-size: 18px; font-weight: 800; color: #b91c1c; letter-spacing: 1px; }
+    .answer-warn .aw-s { font-size: 12px; color: #7f1d1d; line-height: 1.9; margin-top: 8px; }
+    .answer-warn .aw-badge { display: inline-block; font-size: 11px; font-weight: 700; color: #fff; background: #dc2626; border-radius: 4px; padding: 1px 8px; margin-bottom: 8px; }
+
+    /* 学情四宫格里的“薄弱章节”是长中文（如“相互作用——力”），任何屏宽下都收字号，避免折行成三行 */
+    #sWeak { font-size: 18px; line-height: 1.35; word-break: keep-all; }
+
+    /* ========== iPad / 平板适配（768px 起）：更大字号、双栏排布、触摸友好 ========== */
+    @media (min-width: 720px) {
+      html { font-size: 17px; -webkit-text-size-adjust: 100%; }
+      #app { max-width: 1024px; padding: 24px 22px 40px; }
+      button, .tab-btn, [onclick] { touch-action: manipulation; }
+      .tab-btn { padding: 10px 18px; font-size: 15px; }
+
+      /* 登录卡不铺满整屏 */
+      #loginPanel > div { max-width: 460px; margin-left: auto; margin-right: auto; }
+
+      /* 章节卡两栏 */
+      #chapterList { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      #chapterList > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+      #chapterList > .suggest-card { grid-column: 1 / -1; }
+
+      /* 随堂练习 / 变式训练选项两栏，点击区加高 */
+      #quizBox .options, #vtOpts, #redoBox .options { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      #quizBox .options > *, #vtOpts > *, #redoBox .options > * { margin-top: 0 !important; min-height: 48px; display: flex; align-items: center; }
+
+      /* 学情总览四宫格 */
+      #view-admin .grid-cols-2 { grid-template-columns: repeat(4, 1fr); }
+
+      /* 动画控件两栏 */
+      #simCtrl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+      #simCtrl > * { margin-top: 0 !important; }
+
+      /* 打印卷按 A4 版心居中预览 */
+      #printMask { padding: 24px; }
+      #printMask > div { max-width: 860px; margin: 0 auto; }
+      #printSheet { padding: 40px 44px; }
+      /* 重做原题弹窗也留出呼吸感 */
+      #redoMask { padding: 24px; }
+
+      /* 图象题在平板上放大居中，别缩在左上角 */
+      #quizBox svg, #vtBody svg, #wrongList svg, #adminWrongList svg, #printSheet svg {
+        max-width: 520px !important; margin-left: auto !important; margin-right: auto !important;
+      }
+      /* 学情四宫格里“薄弱章节”是长中文，字号收一点避免折行 */
+      #sWeak { font-size: 20px !important; line-height: 1.3; }
+    }
+
+    @media (min-width: 900px) {
+      /* 错题本：高度参差的卡片用瀑布流，避免行对齐留下空洞 */
+      #wrongList { display: block !important; column-count: 2; column-gap: 12px; }
+      #wrongList > * {
+        break-inside: avoid; -webkit-column-break-inside: avoid;
+        display: inline-block; width: 100%; margin: 0 0 12px 0 !important;
+      }
+      #adminWrongList { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
+      #adminWrongList > * { margin-top: 0 !important; }
+      #dLessons { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+      #dLessons > *, #dLessons > * + * { margin-top: 0 !important; }
+    }
+
+    @media print {
+      @page { margin: 14mm; }
+      body { background: #fff !important; }
+      #app, #loginPanel { display: none !important; }
+      .no-print { display: none !important; }
+      #printMask { position: static !important; background: #fff !important; padding: 0 !important; overflow: visible !important; }
+      #printMask > div { margin: 0 !important; max-width: 100% !important; }
+      #printSheet { box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+<div id="app" class="max-w-3xl mx-auto px-3 py-4">
+
+  <!-- ========== 登录 ========== -->
+  <div id="loginPanel">
+    <div class="bg-white rounded-2xl p-6 shadow-sm mt-8">
+      <h1 class="text-xl font-bold text-blue-600 mb-1 text-center">高一物理学习平台</h1>
+      <p class="text-xs text-slate-400 text-center mb-6">预习 · 动画讲解 · 错题查漏 · 学情分析</p>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-sm mb-1">用户名</label>
+          <input id="inpUser" class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="student / admin">
+        </div>
+        <div>
+          <label class="block text-sm mb-1">密码</label>
+          <input id="inpPwd" type="password" class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="123456 / admin123">
+        </div>
+        <button onclick="login()" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-medium active:bg-blue-700">登录</button>
+        <div id="loginErr" class="text-red-500 text-sm hidden"></div>
+      </div>
+      <div class="mt-5 text-xs text-slate-500 leading-relaxed border-t pt-3">
+        学生：student / 123456<br>
+        管理员：admin / admin123
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 主界面 ========== -->
+  <div id="mainPanel" class="hidden">
+
+    <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+      <h1 id="appTitle" class="text-lg font-bold text-blue-600">高一物理</h1>
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="userInfo" class="text-xs text-slate-500"></span>
+        <button onclick="logout()" class="px-2.5 py-1 rounded bg-white border text-xs">退出</button>
+      </div>
+    </div>
+
+    <!-- 顶部页签 -->
+    <div id="tabBar" class="flex gap-2 mb-4 overflow-x-auto pb-1">
+      <button id="tab-study" onclick="switchTab('study')" class="tab-btn px-3 py-1.5 rounded-lg text-sm whitespace-nowrap bg-blue-600 text-white">📖 学习中心</button>
+      <button id="tab-wrong" onclick="switchTab('wrong')" class="tab-btn px-3 py-1.5 rounded-lg text-sm whitespace-nowrap bg-white">❌ 错题本</button>
+      <button id="tab-admin" onclick="switchTab('admin')" class="tab-btn px-3 py-1.5 rounded-lg text-sm whitespace-nowrap bg-white hidden">📊 学情后台</button>
+    </div>
+
+    <!-- ========== 学习中心 ========== -->
+    <div id="view-study">
+
+      <!-- 章节列表 -->
+      <div id="chapterListWrap">
+        <div class="bg-white rounded-2xl p-4 mb-4">
+          <div class="flex justify-between items-center mb-1">
+            <h2 class="font-semibold">高一物理必修第一册 · 章节</h2>
+            <span class="text-xs text-slate-400">人教版 · 湖北</span>
+          </div>
+          <p class="text-xs text-slate-500 mb-1">每章含：知识精讲 + 交互动画 + 名师视频 + 精选真题</p>
+          <p class="text-[11px] text-slate-400 mb-3 leading-relaxed">题目来源：湖北省各市高一期末真题、湖北省合格考真题（难度按湖北卷标准）；受力与计算类全部出自真题或真题演变。</p>
+          <div class="space-y-2" id="chapterList"></div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4">
+          <h2 class="font-semibold mb-2">🌐 通用学习资源</h2>
+          <div class="space-y-2" id="globalRes"></div>
+          <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">以上均为第三方平台，本站仅提供访问链接，版权归原平台。视频体积大、不复制到本站，避免影响加载。</p>
+        </div>
+      </div>
+
+      <!-- 章节详情 -->
+      <div id="chapterDetail" class="hidden">
+        <button onclick="backToList()" class="mb-3 text-sm text-blue-600">← 返回章节列表</button>
+        <div class="bg-white rounded-2xl p-4 mb-4">
+          <h2 class="text-lg font-bold text-slate-800" id="dTitle"></h2>
+          <p class="text-xs text-slate-500 mt-1" id="dSub"></p>
+        </div>
+
+        <!-- 知识讲解 -->
+        <div class="bg-white rounded-2xl p-4 mb-4">
+          <h3 class="font-semibold mb-3 flex items-center gap-2">📘 知识精讲<span class="text-[11px] font-normal text-slate-400">（老师没讲透的，这里补）</span></h3>
+          <div id="dLessons" class="space-y-3"></div>
+        </div>
+
+        <!-- 动画 -->
+        <div class="bg-white rounded-2xl p-4 mb-4">
+          <h3 class="font-semibold mb-1 flex items-center gap-2">🎬 动画演示<span class="text-[11px] font-normal text-slate-400">（拖动参数，亲手试一遍）</span></h3>
+          <p class="text-xs text-slate-500 mb-3" id="dSimTip"></p>
+          <canvas id="simCanvas"></canvas>
+          <div id="simCtrl" class="mt-3 space-y-2"></div>
+          <div id="simReadout" class="mt-3 text-sm bg-slate-50 rounded-lg p-3 leading-relaxed"></div>
+        </div>
+
+        <!-- 视频 -->
+        <div class="bg-white rounded-2xl p-4 mb-4">
+          <h3 class="font-semibold mb-3 flex items-center gap-2">▶️ 精选视频课<span class="text-[11px] font-normal text-slate-400">（外部链接，需联网）</span></h3>
+          <div id="dVideos" class="space-y-2"></div>
+        </div>
+
+        <!-- 完成 + 练习 -->
+        <div class="bg-white rounded-2xl p-4">
+          <label class="flex items-start gap-2 text-sm mb-3">
+            <input type="checkbox" id="doneChk" onchange="toggleDone()" class="mt-0.5">
+            <span>我已看完本节知识讲解和动画，做完练习</span>
+          </label>
+          <div class="flex gap-2">
+            <button onclick="startQuiz()" class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg font-medium active:bg-blue-700">开始本节练习</button>
+            <button onclick="openAnim()" class="px-3 bg-slate-100 rounded-lg text-sm">再看动画</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 练习 -->
+      <div id="quizWrap" class="hidden mt-4">
+        <div class="bg-white rounded-2xl p-4">
+          <div class="flex justify-between items-center">
+            <h3 class="font-semibold">随堂练习</h3>
+            <button onclick="closeQuiz()" class="text-slate-400 text-sm">关闭</button>
+          </div>
+          <div id="quizBox" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 错题本 ========== -->
+    <div id="view-wrong" class="hidden">
+      <div class="bg-white rounded-2xl p-4">
+        <div class="flex justify-between items-start gap-2">
+          <div>
+            <h2 class="font-semibold mb-1">❌ 我的错题本</h2>
+            <p class="text-xs text-slate-500">每题都要做对变式题才算“真掌握”，做对后自动打勾。</p>
+          </div>
+          <button onclick="buildSheet()" class="shrink-0 text-xs bg-slate-800 text-white px-3 py-2 rounded-lg">🖨️ 打印练习卷</button>
+        </div>
+        <div id="wrongSummary" class="mt-3"></div>
+        <div id="wrongList" class="space-y-2 mt-2"></div>
+      </div>
+
+      <!-- 变式训练面板 -->
+      <div id="vTrain" class="hidden mt-4">
+        <div class="bg-white rounded-2xl p-4">
+          <div class="flex justify-between items-start mb-2">
+            <h3 class="font-semibold text-sm" id="vtTitle"></h3>
+            <button onclick="closeVTrain()" class="text-slate-400 text-sm shrink-0">关闭</button>
+          </div>
+          <div id="vtBody"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== 学情后台 ========== -->
+    <div id="view-admin" class="hidden">
+      <div class="bg-white rounded-2xl p-4 mb-4">
+        <h2 class="font-semibold mb-3">📊 学情总览</h2>
+        <div class="grid grid-cols-2 gap-3 text-center">
+          <div class="bg-blue-50 p-3 rounded-xl"><div class="text-2xl font-bold text-blue-600" id="sTotal">0</div><div class="text-xs text-slate-500">总答题数</div></div>
+          <div class="bg-green-50 p-3 rounded-xl"><div class="text-2xl font-bold text-green-600" id="sRate">0%</div><div class="text-xs text-slate-500">整体正确率</div></div>
+          <div class="bg-amber-50 p-3 rounded-xl"><div class="text-2xl font-bold text-amber-600" id="sWrong">0</div><div class="text-xs text-slate-500">错题数</div></div>
+          <div class="bg-rose-50 p-3 rounded-xl"><div class="text-2xl font-bold text-rose-600" id="sWeak">-</div><div class="text-xs text-slate-500">薄弱章节</div></div>
+        </div>
+        <div class="mt-3 text-sm bg-slate-50 rounded-lg p-3 flex justify-between">
+          <span class="text-slate-500">累计学习时长</span>
+          <span class="font-semibold" id="sTime">0 分钟</span>
+        </div>
+        <div class="mt-2 text-sm bg-slate-50 rounded-lg p-3 flex justify-between">
+          <span class="text-slate-500">错题巩固进度</span>
+          <span class="font-semibold" id="sMastered">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 mb-4">
+        <h2 class="font-semibold mb-3">⏱️ 学习投入（预习情况）</h2>
+        <div id="learnStat" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4 mb-4">
+        <h2 class="font-semibold mb-3">📈 各章节掌握情况</h2>
+        <div id="chapterStat" class="space-y-3"></div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-4">
+        <h2 class="font-semibold mb-3">📝 错题汇总（查漏补缺）</h2>
+        <div id="adminWrongList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 重做原题（单题弹窗） ========== -->
+<div id="redoMask" class="hidden fixed inset-0 bg-slate-900 z-40 overflow-auto p-3">
+  <div class="max-w-2xl mx-auto my-3 bg-white rounded-2xl p-4">
+    <div class="flex justify-between items-start gap-2 mb-2">
+      <div>
+        <div class="text-sm font-semibold text-slate-800">✍️ 重做原题</div>
+        <div class="text-[11px] text-slate-400" id="redoSub"></div>
+      </div>
+      <button onclick="closeRedo()" class="text-slate-400 text-sm shrink-0 px-2 py-1">关闭</button>
+    </div>
+    <div id="redoBox"></div>
+  </div>
+</div>
+
+<!-- ========== 打印预览 ========== -->
+<div id="printMask" class="hidden fixed inset-0 bg-slate-900 z-50 overflow-auto p-3">
+  <div class="max-w-3xl mx-auto my-3">
+    <div class="flex gap-2 mb-2 no-print">
+      <button onclick="window.print()" class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg text-sm font-medium">🖨️ 打印 / 存为 PDF</button>
+      <button onclick="closePrint()" class="px-4 bg-white text-slate-700 py-2.5 rounded-lg text-sm">关闭</button>
+    </div>
+    <div class="no-print bg-white rounded-lg px-3 py-2.5 mb-2 text-xs text-slate-700">
+      <label class="flex items-start gap-2 cursor-pointer">
+        <input type="checkbox" id="chkAns" class="mt-0.5 shrink-0" onchange="toggleAnswers(this.checked)">
+        <span class="leading-relaxed"><b>附上参考答案</b>（默认不打印；勾选后答案单独放在最后一页，前面有一页醒目警示）</span>
+      </label>
+      <div class="mt-1.5 text-[11px] text-slate-500 leading-relaxed">在打印对话框选「另存为 PDF」即可存电子版。当前预览<b class="text-slate-700">不含答案</b>，可直接给孩子用。</div>
+    </div>
+    <div id="printSheet" class="bg-white rounded-xl p-6 shadow-lg"></div>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   数据层
+========================================================= */
+const STORAGE_KEY = "physicLearnV2";
+const DEMO_USERS = [
+  { username: "student", password: "123456", role: "student" },
+  { username: "admin",   password: "admin123", role: "admin" }
+];
+
+/* ---------- 通用资源（外链，站内不存视频） ---------- */
+const globalRes = [
+  {
+    t: "国家中小学智慧教育平台（教育部官方，人教版同步课全免费）",
+    s: "basic.smartedu.cn",
+    u: "https://basic.smartedu.cn/",
+    d: "人教版必修一逐节名师课例，含课件讲义。首次使用需注册登录。"
+  },
+  {
+    t: "PhET 物理互动仿真（科罗拉多大学，中文界面）",
+    s: "phet.colorado.edu",
+    u: "https://phet.colorado.edu/zh_CN/?locale=in",
+    d: "世界级物理仿真库，无需登录，可直接玩。适合搞懂抽象概念。"
+  },
+  {
+    t: "B站：33集全 高一物理必修第一册（2025新版）",
+    s: "bilibili.com",
+    u: "https://www.bilibili.com/video/BV12QxAzvEaD/",
+    d: "按天切片，从质点参考系讲到牛顿定律，适合系统预习。"
+  }
+];
+
+/* =========================================================
+   章节内容
+========================================================= */
+const chapters = [
+{
+  id: "ch1",
+  title: "第一章 运动的描述",
+  sub: "质点 · 参考系 · 时间与时刻 · 位移与路程 · 速度 · 加速度",
+  sim: "displacement",
+  simTip: "同样从 A 到 B，曲线走和直线走，位移一样吗？路程呢？点播放观察。",
+  lessons: [
+    { h: "质点：为什么可以把一个大物体“看成一个点”",
+      p: "质点不是“很小的物体”，而是<b>把物体全部质量集中到一个点</b>的理想化模型。判断标准只有一条：<b>物体的形状、大小对所研究的问题是否可以忽略</b>。研究地球绕太阳公转 → 可以当质点；研究地球自转 → 不能。研究高铁从广州到北京的时间 → 可以；研究车轮转动 → 不可以。" },
+    { h: "参考系：不先说清楚，就谈不上“动没动”",
+      p: "描述运动必须先选参考系。同一物体，选不同参考系结论完全不同：坐在车里的人，以车为参考系是静止的，以地面为参考系是在运动。默认不说明时，一般以地面为参考系。" },
+    { h: "位移 vs 路程：最容易混的一对",
+      p: "位移是从初位置指向末位置的<b>有向线段</b>，是矢量，<b>只看起点和终点，不管中间怎么走</b>；路程是实际轨迹的长度，是标量。<br>经典例子：在 400 m 标准跑道跑完一圈，回到起点，<b>位移 = 0，路程 = 400 m</b>。只有<b>单向直线运动</b>时，位移大小才等于路程。" },
+    { h: "速度与平均速度：注意分母是位移还是路程",
+      p: "平均速度 = 位移/时间，是矢量；平均速率 = 路程/时间，是标量。所以“平均速度的大小”一般不等于“平均速率”（除非单向直线运动）。瞬时速度是时间趋于 0 时的平均速度，方向就是该时刻的运动方向。" },
+    { h: "加速度：全网最容易被误解的概念",
+      p: "a = Δv/Δt，描述的是<b>速度变化的快慢</b>，不是速度大小。三条必须记住：<br>① 加速度大小与速度大小<b>没有直接关系</b>（速度很大，加速度可以为零；速度为零，加速度可以很大，比如竖直上抛的最高点）；<br>② 加速度方向与 <b>Δv 的方向</b>相同，与 v 的方向无关；<br>③ <b>加速时 a 与 v 同向，减速时 a 与 v 反向</b>。这是刹车、竖直上抛判断的核心。" },
+    { h: "⚠️ 本章高频易错",
+      p: "① “位移等于路程”——错，只有单向直线运动才相等；<br>② “加速度大速度就大”——错；<br>③ “速度变化大加速度就大”——错，还要看用了多长时间；<br>④ 时间轴上“第 3 s 末”是<b>时刻</b>，“第 3 s 内”是<b>1 s 的时间间隔</b>（第 2 s 末到第 3 s 末）。" }
+  ],
+  videos: [
+    { t: "国家中小学智慧教育平台 · 人教版必修一同步课", s: "教育部官方", u: "https://basic.smartedu.cn/", d: "逐节名师课例，权威、免费，需注册登录。" },
+    { t: "B站 · 33集全 高一物理必修第一册", s: "bilibili", u: "https://www.bilibili.com/video/BV12QxAzvEaD/", d: "第1–8集正好覆盖本章：质点参考系、时间位移、x-t图、平均/瞬时速度、加速度。" },
+    { t: "B站 · 坤哥物理 必修一系统课（直线运动）", s: "bilibili", u: "https://www.bilibili.com/video/BV1rsKf6QEbc/", d: "讲得细、例子多，适合零基础先过一遍。" }
+  ],
+  questions: [
+    { q: "2023 年 5 月 10 日 21 时 22 分，搭载天舟六号货运飞船的长征七号遥七运载火箭在文昌航天发射场点火发射，约 10 分钟后飞船与火箭成功分离并进入预定轨道。关于上述材料，下列说法正确的是？",
+      options: ["“21 时 22 分”指的是时间间隔", "“约 10 分钟后”中的 10 分钟指的是时间间隔", "研究飞船太阳能帆板展开的过程时，可将飞船视为质点", "研究天舟六号货运飞船的运动轨迹时，不能将飞船视为质点"],
+      ans: 1,
+      explain: "“21 时 22 分”是时间轴上的一个点，是时刻；10 分钟是一段长度，是时间间隔。研究帆板展开必须看帆板各部分的运动，不能视为质点；研究运动轨迹只关心飞船整体的位置变化，可以视为质点。选 B。" },
+    { q: "从武当山的中观到金顶，有步道和缆车两条线路可供选择。游客选择不同的线路时，下列说法正确的是？",
+      options: ["路程一定相同", "位移一定相同", "时间一定相同", "平均速度一定相同"],
+      ans: 1,
+      explain: "起点（中观）与终点（金顶）相同，位移只看首尾，两条线路位移一定相同。步道绕山、缆车直上，轨迹长度不同故路程不同；用时不同，平均速度 = 位移/时间 也不同。选 B。" },
+    { q: "如图为运油-20 同时为歼-20、歼-16 空中加油的情景。在空中加油的过程中，下列说法正确的是？",
+      options: ["以地面为参考系，歼-16 是静止的", "以地面为参考系，运油-20 是静止的", "以运油-20 为参考系，歼-20 是运动的", "以运油-20 为参考系，歼-16 是静止的"],
+      ans: 3,
+      explain: "空中加油时三机必须保持相对位置不变（速度大小、方向都相同），所以以运油-20 为参考系，受油的歼-16 是静止的。以地面为参考系，三架飞机都在高速飞行。选 D。" },
+    { q: "某电动汽车在一次测试中，从静止加速到 30 m/s，用时 5 s。若将此过程视为匀加速直线运动，则 0～5 s 内电动汽车的加速度大小为？",
+      options: ["1.2 m/s²", "3.0 m/s²", "6.0 m/s²", "8.0 m/s²"],
+      ans: 2,
+      explain: "a = Δv/Δt = (30 − 0)/5 = 6.0 m/s²。选 C。" },
+    { q: "某物体沿直线运动的 x-t 图象如图所示（图中折线表示物体的位置随时间变化）。关于 0～6 s 内的运动，下列说法正确的是？",
+      svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='10' x2='50' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='90' y1='10' x2='90' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='130' y1='10' x2='130' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='170' y1='10' x2='170' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='210' y1='10' x2='210' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='250' y1='10' x2='250' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='10' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='130' x2='290' y2='130' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='90' x2='290' y2='90' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='50' x2='290' y2='50' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='10' x2='290' y2='10' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='170' x2='294' y2='170' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='8' x2='50' y2='172' stroke='#64748b' stroke-width='1.6'/><polyline points='50,170 130,10 210,10 290,170' fill='none' stroke='#2563eb' stroke-width='2.5'/><text x='90' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='130' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='170' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='210' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='250' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='44' y='134' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='94' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>4</text><text x='44' y='54' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>6</text><text x='44' y='14' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>8</text><text x='52' y='18' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>x/m</text><text x='300' y='186' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>",
+      options: ["0～2 s 内物体做匀加速直线运动", "2～4 s 内物体处于静止状态", "4～6 s 内物体做匀加速直线运动", "0～6 s 内物体的位移为 16 m"],
+      ans: 1,
+      explain: "x-t 图象的斜率表示速度。0～2 s 斜率恒定且为正 → 匀速直线运动（不是匀加速）；2～4 s 斜率为 0 → 静止；4～6 s 斜率恒定且为负 → 匀速返回（不是匀加速）；0～6 s 物体回到起点，位移为 0，16 m 是路程。选 B。" }
+  ]
+},
+{
+  id: "ch2",
+  title: "第二章 匀变速直线运动",
+  sub: "速度公式 · 位移公式 · v-t 图像 · 推论 · 自由落体",
+  sim: "vt",
+  simTip: "拖动初速度 v₀ 和加速度 a，观察小车和右边的 v-t 图。重点看图线斜率（加速度）和线下面积（位移）。",
+  lessons: [
+    { h: "什么叫匀变速：a 恒定，不是 v 恒定",
+      p: "匀变速直线运动 = 加速度<b>大小和方向都不变</b>的直线运动。速度均匀变化（每秒钟变化量相同）。a 与 v 同向 → 匀加速；a 与 v 反向 → 匀减速。" },
+    { h: "三个基本公式（选公式有套路）",
+      p: "① v = v₀ + at（不含 x）<br>② x = v₀t + ½at²（不含 v）<br>③ v² − v₀² = 2ax（不含 t）<br>解题口诀：<b>题目里没有哪个量，就选不含它的公式</b>；已知三个量求第四个，一定用得上其中一条。" },
+    { h: "v-t 图像：斜率是加速度，面积是位移",
+      p: "① <b>斜率 = 加速度</b>（越陡 a 越大，向下倾斜表示 a 为负）；<br>② <b>图线与 t 轴围成的面积 = 位移</b>，t 轴下方的面积记为负值；<br>③ 曲线不是匀变速（斜率在变）。<br>注意：面积给的是<b>位移</b>，不是路程；往返运动要分段算再取绝对值相加才得路程。" },
+    { h: "两个好用的推论",
+      p: "① <b>中间时刻速度等于平均速度</b>：v(t/2) = (v₀+v)/2 = x/t。做匀变速题时用它往往一步出答案。<br>② <b>连续相等时间内的位移差恒定</b>：Δx = aT²。打点计时器实验求加速度就用这个。" },
+    { h: "自由落体：为什么与质量无关",
+      p: "自由落体 = 初速度为 0、只受重力、加速度 a = g ≈ 9.8 m/s² 的匀加速直线运动。伽利略的关键推理：忽略空气阻力时，重物与轻物下落一样快。<br>公式：v = gt，h = ½gt²，v² = 2gh。做题时若 g 取 10 m/s² 要看清题目要求。" },
+    { h: "⚠️ 刹车陷阱（考试必考）",
+      p: "汽车刹车属于匀减速，<b>速度减到 0 后就停下，不会倒退</b>。所以先算刹车时间 t₀ = v₀/a，如果题目给的 t > t₀，位移要按 t₀ 计算，<b>不能直接把 t 代进公式</b>。" }
+  ],
+  videos: [
+    { t: "国家平台 · 匀变速直线运动的速度与时间的关系（名师课例）", s: "教育部官方", u: "https://basic.smartedu.cn/syncClassroom/classActivity?activityId=490aedf3-2b53-45c9-b118-149d45590d2d", d: "正好对应 2.2 节，讲 v-t 图最透的一节，4.2 分评价、1.2 万人学过。" },
+    { t: "PhET · 力和运动（看速度/加速度随时间变化）", s: "phet.colorado.edu", u: "https://phet.colorado.edu/zh_CN/simulations/forces-and-motion", d: "可以同时看到位置、速度、加速度三条曲线，直观理解“斜率”。" },
+    { t: "B站 · 33集全 必修第一册（第9–11集）", s: "bilibili", u: "https://www.bilibili.com/video/BV12QxAzvEaD/", d: "第9–11集：探究小车速度随时间变化、速度与时间关系、位移与时间关系。" }
+  ],
+  questions: [
+    { q: "以 v₀ = 27 m/s 的速度匀速行驶的汽车突然刹车，刹车过程中汽车以 a = −6 m/s² 的加速度继续前进。则刹车后，下列说法正确的是？",
+      options: ["第 1 s 内的位移为 27 m", "前 2 s 内汽车的平均速度为 24 m/s", "刹车 5 s 内的位移为 60 m", "第 5 s 内的位移为 0.75 m"],
+      ans: 3,
+      explain: "刹车时间 t停 = 27/6 = 4.5 s。第 1 s 内位移 = 27 − 3 = 24 m；第 2 s 末速度 15 m/s，前 2 s 平均速度 (27+15)/2 = 21 m/s；5 s 时车已停，位移 = 27²/(2×6) = 60.75 m；第 5 s 内只有 4.0～4.5 s 在动，4 s 末速度 3 m/s，位移 = 3²/(2×6) = 0.75 m。选 D。" },
+    { q: "汽车以 12 m/s 的速度沿平直公路匀速行驶，经过某路标后 2 s，一辆摩托车从该路标处由静止开始以 3.75 m/s² 的加速度匀加速追赶。两者均视为质点，摩托车出发后追上汽车所用的时间为？",
+      options: ["6 s", "7 s", "8 s", "9 s"],
+      ans: 2,
+      explain: "追上时两者位移相等：½×3.75t² = 12(t+2)，整理得 t² − 6.4t − 12.8 = 0，解得 t = 8 s（负根舍去）。验算：摩托 ½×3.75×64 = 120 m，汽车 12×10 = 120 m。选 C。" },
+    { q: "汽车刹车前的速度为 15 m/s，刹车获得的加速度大小为 3 m/s²。从开始刹车起 8 s 内汽车的位移为？",
+      options: ["24 m", "37.5 m", "45 m", "120 m"],
+      ans: 1,
+      explain: "刹车时间 t停 = 15/3 = 5 s < 8 s，车 5 s 后已停止，故 8 s 内位移 = v₀²/(2a) = 225/6 = 37.5 m。直接代 t = 8 会得 15×8 − ½×3×64 = 24 m，正是陷阱。选 B。" },
+    { q: "汽车刹车前的速度为 15 m/s，刹车加速度大小为 3 m/s²。从开始刹车到汽车位移为 30 m 所经历的时间约为？",
+      options: ["2.8 s", "5.0 s", "7.2 s", "8.0 s"],
+      ans: 0,
+      explain: "30 = 15t − ½×3t²，整理得 t² − 10t + 20 = 0，t = 5 ± √5，即 2.76 s 或 7.24 s。但车 5 s 已停止，7.24 s 不可能，取约 2.8 s。选 A。" },
+    { q: "甲、乙两辆汽车在同一平直路面上运动，其 v-t 图象如图所示。关于 0～5 s 内的运动，下列说法正确的是？",
+      svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='30' x2='50' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='98' y1='30' x2='98' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='146' y1='30' x2='146' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='194' y1='30' x2='194' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='242' y1='30' x2='242' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='30' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='142' x2='290' y2='142' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='114' x2='290' y2='114' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='86' x2='290' y2='86' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='58' x2='290' y2='58' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='30' x2='290' y2='30' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='170' x2='294' y2='170' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='28' x2='50' y2='172' stroke='#64748b' stroke-width='1.6'/><polyline points='50,170 290,30' fill='none' stroke='#2563eb' stroke-width='2.5'/><polyline points='50,86 290,86' fill='none' stroke='#f59e0b' stroke-width='2.5'/><text x='98' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='146' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='194' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='242' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='290' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='44' y='146' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='118' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>4</text><text x='44' y='90' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>6</text><text x='44' y='62' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>8</text><text x='44' y='34' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>10</text><text x='244' y='44' font-size='11' fill='#2563eb' text-anchor='start' font-family='sans-serif'>甲</text><text x='244' y='80' font-size='11' fill='#b45309' text-anchor='start' font-family='sans-serif'>乙</text><text x='52' y='18' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>v/(m·s⁻¹)</text><text x='300' y='186' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>",
+      options: ["甲的平均速度为 5 m/s", "甲的加速度大小为 1 m/s²", "乙在 5 s 内的位移为 25 m", "5 s 末甲、乙两车相遇"],
+      ans: 0,
+      explain: "甲做匀加速直线运动，平均速度 = (0 + 10)/2 = 5 m/s（也可用 25 m ÷ 5 s）。甲的斜率 = 10/5 = 2 m/s²；乙匀速 6 m/s，5 s 位移 30 m；5 s 末甲位移 25 m、乙 30 m，乙在前，未相遇。选 A。" }
+  ]
+},
+{
+  id: "ch3",
+  title: "第三章 相互作用——力",
+  sub: "重力 · 弹力 · 摩擦力 · 力的合成与分解",
+  sim: "vector",
+  simTip: "拖动 F₁、F₂ 和夹角，观察红色合力怎么变。把夹角拉到 0°、90°、180° 分别看看。",
+  lessons: [
+    { h: "重力：方向是“竖直向下”，不是“垂直向下”",
+      p: "G = mg，方向<b>竖直向下</b>（指向地心附近），不是垂直于接触面。重心是重力的等效作用点，形状规则、质量均匀的物体在几何中心；重心<b>可以在物体之外</b>（如圆环）。" },
+    { h: "弹力：两个条件 + 一个方向规律",
+      p: "产生条件：<b>① 相互接触；② 发生弹性形变</b>。仅有接触不一定有弹力（靠在一起但没挤压）。<br>方向：<b>垂直于接触面</b>，指向被压/被支持的物体；绳的拉力沿绳、指向绳收缩方向。<br>大小：胡克定律 <b>F = kx</b>，其中 <b>x 是形变量（伸长或压缩的长度），不是弹簧总长</b>。这是最高频的错误。" },
+    { h: "判断弹力有无的两招",
+      p: "① <b>假设法</b>：假设撤去接触物，看研究对象状态是否改变，变了说明有弹力；<br>② <b>状态法</b>：结合平衡条件或牛顿第二定律反推。这比“看着像接触了”可靠得多。" },
+    { h: "摩擦力：三个关键判断",
+      p: "① <b>有弹力才可能有摩擦力</b>（压得越紧最大静摩擦越大）；<br>② <b>静摩擦力大小不是 μN</b>，它由平衡条件或牛二定律决定，范围是 0 &lt; f ≤ f_max；<b>滑动摩擦力</b>才是 f = μN；<br>③ 方向与<b>相对运动（或相对运动趋势）方向相反</b>，注意是“相对”，<b>不一定与运动方向相反</b>——传送带上随带一起加速的物体，摩擦力就是向前的动力。" },
+    { h: "力的合成：平行四边形定则与合力范围",
+      p: "两个共点力合成：以两力为邻边作平行四边形，<b>对角线就是合力</b>。大小范围：<b>|F₁ − F₂| ≤ F ≤ F₁ + F₂</b>。<br>夹角 θ 越大力越小：θ = 0° 时 F = F₁+F₂；θ = 90° 时 F = √(F₁²+F₂²)；θ = 180° 时 F = |F₁−F₂|。<br>三个力合成时最小可能合力：先看能否构成三角形（任意两力之和大于第三力），能则为 0。" },
+    { h: "⚠️ 本章高频易错",
+      p: "① 把 F = kx 的 x 当成弹簧总长度；<br>② 认为“接触就有弹力”；<br>③ 认为静摩擦力一定等于 μN；<br>④ 认为摩擦力一定阻碍运动（它可以是动力）；<br>⑤ 忘记摩擦力方向要按<b>相对</b>运动判断。" }
+  ],
+  videos: [
+    { t: "PhET · 向量加法（拖动矢量看合成结果）", s: "phet.colorado.edu", u: "https://phet.colorado.edu/zh_HK/simulations/vector-addition", d: "直接把 F₁、F₂ 在坐标系里加减，验证平行四边形定则和合力范围。" },
+    { t: "PhET · 力和运动：基础（摩擦力实验）", s: "phet.colorado.edu", u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/2.6.1/forces-and-motion-basics_zh_CN.html", d: "可以调摩擦系数、看合力箭头，理解静摩擦与滑动摩擦区别。" },
+    { t: "B站 · 33集全 必修第一册（力的章节）", s: "bilibili", u: "https://www.bilibili.com/video/BV12QxAzvEaD/", d: "重力、弹力、摩擦力的课堂精讲，跟着老师画受力图。" }
+  ],
+  questions: [
+    { q: "一只苹果静止在水平桌面上。下列说法正确的是？",
+      options: ["苹果发生了形变，桌面未发生形变", "桌面受到向下的弹力，是由于桌面发生了形变", "桌面所受的向下的弹力，就是苹果受到的重力", "苹果受到向上的弹力，是由于桌面发生了形变"],
+      ans: 3,
+      explain: "弹力由施力物体的弹性形变产生：苹果受到的支持力来自桌面的形变（D 对）；桌面受到的压力来自苹果的形变（B 错）；两者都发生了形变（A 错）；压力与重力产生原因、施力物体都不同，不是同一个力（C 错）。选 D。" },
+    { q: "某同学在擦黑板。已知黑板擦对黑板的压力为 6.0 N，黑板擦与黑板间的动摩擦因数为 0.3，则黑板擦与黑板间的滑动摩擦力大小为？",
+      options: ["1.8 N", "2.0 N", "18 N", "20 N"],
+      ans: 0,
+      explain: "黑板擦在滑动，属于滑动摩擦：f = μN = 0.3 × 6.0 = 1.8 N。题中 6.0 N 就是垂直于黑板的正压力，不能换成黑板擦的重力。选 A。" },
+    { q: "在弹性限度内，将一劲度系数为 100 N/m 的轻质弹簧拉伸 0.02 m，弹簧弹力的大小为？",
+      options: ["1 N", "2 N", "4 N", "5 N"],
+      ans: 1,
+      explain: "胡克定律 F = kx，x 是形变量且已为米：F = 100 × 0.02 = 2 N。选 B。" },
+    { q: "三个共点力大小分别是 F₁、F₂、F₃，关于它们合力 F 的大小，下列说法正确的是？",
+      options: ["F 大小的取值范围一定是 0 ≤ F ≤ F₁ + F₂ + F₃", "若 F₁:F₂:F₃ = 3:6:8，只要适当调整它们之间的夹角，一定能使合力为 0", "F 至少比 F₁、F₂、F₃ 中的某一个力大", "若 F₁:F₂:F₃ = 3:6:2，只要适当调整它们之间的夹角，一定能使合力为 0"],
+      ans: 1,
+      explain: "三力最小合力为 max(0, 最大力 − 其余两力之和)。3:6:8 中 8 < 3+6 = 9，三力可围成三角形，合力最小为 0（B 对）；3:6:2 中 6 > 3+2，最小合力为 1 N，不能为 0（D 错）；最小值不一定取到 0（A 错）；合力可以小于每个分力（等大两力夹角 120° 时合力与分力等大，C 错）。选 B。" },
+    { q: "某同学用弹簧测力计竖直悬挂钩码，测出弹簧的弹力 F 与伸长量 x 的关系，画出的 F-x 图象如图所示。由图象可知该弹簧的劲度系数为？",
+      svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='30' x2='50' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='90' y1='30' x2='90' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='130' y1='30' x2='130' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='170' y1='30' x2='170' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='210' y1='30' x2='210' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='250' y1='30' x2='250' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='30' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='142' x2='290' y2='142' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='114' x2='290' y2='114' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='86' x2='290' y2='86' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='58' x2='290' y2='58' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='30' x2='290' y2='30' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='170' x2='294' y2='170' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='28' x2='50' y2='172' stroke='#64748b' stroke-width='1.6'/><polyline points='50,170 290,36' fill='none' stroke='#2563eb' stroke-width='2.5'/><circle cx='250' cy='58' r='3.5' fill='#2563eb'/><line x1='250' y1='58' x2='250' y2='170' stroke='#94a3b8' stroke-width='1' stroke-dasharray='4 3'/><line x1='50' y1='58' x2='250' y2='58' stroke='#94a3b8' stroke-width='1' stroke-dasharray='4 3'/><text x='90' y='184' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>0.02</text><text x='130' y='184' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>0.04</text><text x='170' y='184' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>0.06</text><text x='210' y='184' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>0.08</text><text x='250' y='184' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>0.10</text><text x='44' y='146' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>5</text><text x='44' y='118' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>10</text><text x='44' y='90' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>15</text><text x='44' y='62' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>20</text><text x='44' y='34' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>25</text><text x='52' y='18' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>F/N</text><text x='288' y='186' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>x/m</text></svg>",
+      options: ["20 N/m", "200 N/m", "2000 N/m", "0.2 N/m"],
+      ans: 1,
+      explain: "F-x 图线是过原点的直线，斜率就是劲度系数 k。图象上一点：x = 0.10 m 时 F = 20 N，k = F/x = 20/0.10 = 200 N/m。选 B。" }
+  ]
+},
+{
+  id: "ch4",
+  title: "第四章 牛顿运动定律",
+  sub: "牛顿第一/第二/第三定律 · 超重与失重",
+  sim: "newton",
+  simTip: "调拉力 F、质量 m、摩擦系数 μ，看加速度 a 怎么变。试试 F 小于最大静摩擦时物块动不动。",
+  lessons: [
+    { h: "牛顿第一定律：力不是维持运动的原因",
+      p: "一切物体总保持匀速直线运动状态或静止状态，直到有外力迫使它改变。它揭示了两件事：<b>① 力是改变运动状态的原因，不是维持运动的原因；② 一切物体都有惯性</b>。<br>惯性只与<b>质量</b>有关，与速度无关——“速度大惯性大”是错的。" },
+    { h: "牛顿第二定律：F = ma 的三个性质",
+      p: "① <b>矢量性</b>：a 的方向与合力方向<b>始终相同</b>（不是与速度同向）；<br>② <b>瞬时性</b>：合力一变，加速度立刻变，不需要“过渡时间”；<br>③ <b>同体性</b>：F、m、a 必须对应同一个物体。<br>使用时 <b>F 是合力</b>，不是某一个力；单位必须用 N、kg、m/s²。" },
+    { h: "牛顿第三定律：一对“孪生力”但不能抵消",
+      p: "作用力与反作用力：<b>大小相等、方向相反、作用在同一直线上、作用在两个不同物体上</b>。因为它们作用在不同物体上，所以<b>永远不能相互抵消</b>。<br>常见混淆：一对平衡力作用在<b>同一物体</b>上，可以抵消；作用力与反作用力作用在<b>两个物体</b>上，不能抵消。" },
+    { h: "超重与失重：变的只是“视重”",
+      p: "超重/失重时<b>物体重力本身没有变化</b>，变的是支持力（体重计示数）。<br>判据只看<b>加速度方向</b>：a 向上（加速上升或减速下降）→ 超重，N &gt; mg；a 向下（加速下降或减速上升）→ 失重，N &lt; mg；a = g 且向下 → 完全失重，N = 0。<br>与速度方向<b>无关</b>：向上运动也可以失重（减速上升）。" },
+    { h: "解题标准流程（受力分析）",
+      p: "① 确定研究对象（整体法或隔离法）；<br>② 按顺序画力：<b>重力 → 弹力（支持力/绳拉力）→ 摩擦力 → 其他力</b>，每个力都要找施力物体；<br>③ 建坐标系，一般沿加速度方向建 x 轴；<br>④ 正交分解，列 F合 = ma；<br>⑤ 解方程、检验单位与合理性。" },
+    { h: "⚠️ 本章高频易错",
+      p: "① 把 a 的方向当成速度方向；<br>② 认为“物体受力越大速度越大”；<br>③ 把作用力与反作用力当成平衡力；<br>④ 认为超重就是重力变大；<br>⑤ 漏画摩擦力或把摩擦力方向画反。" }
+  ],
+  videos: [
+    { t: "PhET · 力和运动：基础（合力与运动）", s: "phet.colorado.edu", u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/2.6.1/forces-and-motion-basics_zh_CN.html", d: "推箱子、调摩擦、看合力箭头，最直观理解 F=ma。" },
+    { t: "国家平台 · 人教版必修一同步课（牛顿定律单元）", s: "教育部官方", u: "https://basic.smartedu.cn/", d: "牛顿三定律逐节名师课例，含实验课。" },
+    { t: "B站 · 33集全 必修第一册（牛顿定律部分）", s: "bilibili", u: "https://www.bilibili.com/video/BV12QxAzvEaD/", d: "牛顿第一、第二、第三定律与超重失重的课堂讲解。" }
+  ],
+  questions: [
+    { q: "某机场用传送带把旅客的行李箱运进机舱。传送带以恒定速率 v = 2 m/s 向上运行，与水平面夹角 θ = 37°；将行李箱无初速度放在传送带底端，行李箱与传送带间的动摩擦因数 μ = 0.8，传送带长度 L = 10 m（g 取 10 m/s²，sin37° = 0.6，cos37° = 0.8）。行李箱从底端被送到顶端的全过程所用时间为？",
+      options: ["5 s", "7.5 s", "10 s", "12.5 s"],
+      ans: 1,
+      explain: "刚放上时行李相对带向下滑，摩擦沿斜面向上：a = g(μcos37° − sin37°) = 10×(0.64 − 0.6) = 0.4 m/s²。加速到 2 m/s 用 t₁ = 5 s，位移 ½×0.4×25 = 5 m。因 μ = 0.8 > tan37° = 0.75，共速后可一起匀速，余下 5 m 用 2.5 s。总时间 7.5 s。选 B。" },
+    { q: "在游乐园乘坐升降机时，游客可以体会超重、失重的感觉。下列描述正确的是？",
+      options: ["升降机加速上升时，游客处于超重状态", "升降机减速上升时，游客处于超重状态", "升降机加速下降时，游客处于超重状态", "升降机减速下降时，游客处于失重状态"],
+      ans: 0,
+      explain: "只看加速度方向：加速上升 a 向上 → 超重；减速上升 a 向下 → 失重；加速下降 a 向下 → 失重；减速下降 a 向上 → 超重。选 A。" },
+    { q: "在校运动会上，小梅获得女子百米冠军。已知小梅的质量为 50 kg，在百米跑加速阶段加速度大小为 2 m/s² 时，小梅受到的合外力大小为？",
+      options: ["25 N", "50 N", "100 N", "200 N"],
+      ans: 2,
+      explain: "由牛顿第二定律 F合 = ma = 50 × 2 = 100 N。选 C。" },
+    { q: "光滑水平面上有质量分别为 2 kg 和 1 kg 的两木块，用轻绳相连，用 F = 12 N 的水平力向右拉 1 kg 的那块，两木块一起做匀加速直线运动，则绳中张力为？",
+      options: ["4 N", "8 N", "6 N", "12 N"],
+      ans: 1,
+      explain: "整体 a = F/(m₁+m₂) = 12/3 = 4 m/s²；隔离被绳拉着的 2 kg 木块：T = m₁a = 2 × 4 = 8 N，也可用 T = F − m₂a = 12 − 4 = 8 N 验证。选 B。" },
+    { q: "某人站在电梯里，用手机测出电梯竖直方向运动的 a-t 图象如图（取竖直向上为正方向）。关于 0～6 s 内的运动，下列说法正确的是？",
+      svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='44' x2='50' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='80' y1='44' x2='80' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='110' y1='44' x2='110' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='140' y1='44' x2='140' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='170' y1='44' x2='170' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='200' y1='44' x2='200' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='230' y1='44' x2='230' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='260' y1='44' x2='260' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='44' x2='290' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='50' x2='290' y2='50' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='110' x2='290' y2='110' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='110' x2='294' y2='110' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='42' x2='50' y2='178' stroke='#64748b' stroke-width='1.6'/><polyline points='50,50 110,50 110,110 170,110 170,170 230,170 230,110 290,110' fill='none' stroke='#2563eb' stroke-width='2.5'/><text x='80' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='110' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='140' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='170' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='200' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='230' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>6</text><text x='260' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>7</text><text x='290' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>8</text><text x='44' y='54' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='113' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>0</text><text x='44' y='174' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>−2</text><text x='52' y='20' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>a/(m·s⁻²)</text><text x='300' y='190' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>",
+      options: ["0～2 s 人处于超重状态，4～6 s 处于失重状态", "6 s 末电梯的速度最大", "2～4 s 人处于失重状态", "0～6 s 内电梯上升的高度为 24 m"],
+      ans: 0,
+      explain: "超重、失重只看加速度方向：0～2 s a 为正（向上）→ 超重；4～6 s a 为负（向下）→ 失重。2～4 s a = 0，既不超重也不失重。速度由 a-t 图面积求：0～2 s 增到 4 m/s，2～4 s 保持 4 m/s，4～6 s 减回 0，所以 6 s 末速度为 0，不是最大。上升高度 = 4 + 8 + 4 = 16 m，不是 24 m。选 A。" }
+  ]
+}
+];
+
+/* =========================================================
+   题目讲解元数据：知识点 / 章节单元 / 通俗解析 / 变式题
+========================================================= */
+const QMETA = {
+  "ch1:0": {
+    kp: ["时刻与时间间隔", "质点（理想化模型）"],
+    unit: "必修第一册 · 第一章 运动的描述 · 1.1 质点 参考系 / 1.2 时间 位移",
+    src: "2024 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "时间轴上“一个点”叫时刻（几点几分、第 3 s 末），“一段长度”叫时间间隔（10 分钟、9 小时）。质点则看“形状大小对这个问题有没有影响”。这题两个考点一起考：帆板展开要看每一个部件，不能当质点；问飞船走什么轨迹，一个点就够了。",
+    steps: [
+      "第一步 看是“点”还是“一段”：21 时 22 分是某一瞬间 → 时刻；10 分钟是一段长度 → 时间间隔，所以 B 对",
+      "第二步 C 研究帆板展开，必须看帆板各部分怎么动 → 不能当质点",
+      "第三步 D 研究轨迹只关心飞船整体的位置变化 → 能当质点，所以 D 说“不能”是错的"
+    ],
+    traps: [
+      "把“10 分钟后”当成时刻——它表示一段长度",
+      "看到“飞船很大”就否定质点：大小不是标准，对研究问题有没有影响才是",
+      "反着记：研究姿态 / 转动 / 展开 → 不能当质点；研究轨迹、时间、速度 → 能当质点"
+    ],
+    oneLine: "时刻是点，时间间隔是长度；质点看“形状大小有没有影响”。",
+    variants: [
+      { q: "下列情景中，能把研究对象看成质点的是？", options: ["研究乒乓球旋转的快慢", "研究马拉松运动员跑完全程所用的时间", "研究体操运动员的空翻姿态"], ans: 1,
+        explain: "旋转、空翻都要观察物体各部分的运动，不能当质点；马拉松只看从起点到终点用了多久，人的大小可忽略。",
+        simple: "问“用了多久、走了多远”→ 能当点；问“它自己怎么转、什么姿势”→ 不能。" },
+      { q: "下列说法中，指“时间间隔”的是？", options: ["第 3 s 末", "火车 8 点 15 分发车", "物理考试用时 75 分钟"], ans: 2,
+        explain: "“第 3 s 末”“8 点 15 分”都是时间轴上的一个点，是时刻；75 分钟是一段长度，是时间间隔。",
+        simple: "能说“用了多久”的就是时间间隔，只能说“几点”的就是时刻。" }
+    ]
+  },
+  "ch1:1": {
+    kp: ["位移（矢量，看首尾）", "路程（标量，看路径）", "平均速度 = 位移 / 时间"],
+    unit: "必修第一册 · 第一章 运动的描述 · 1.2 时间 位移",
+    src: "2024 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "起点（中观）和终点（金顶）是一样的，所以位移一定相同——不管步道绕了多少弯。步道要绕山，路更长；缆车直上，路更短，所以路程不同；两条线路用时也不同，平均速度（位移÷时间）自然也不同。",
+    steps: [
+      "第一步 先定起点终点：中观 → 金顶，两条线路都一样",
+      "第二步 位移只看首尾，与路线无关 → 位移一定相同，B 对",
+      "第三步 步道绕山、缆车直上，轨迹长度不同 → 路程不同，A 错",
+      "第四步 用时不同、位移相同 → 平均速度不同，C、D 都错"
+    ],
+    traps: [
+      "把“路程”当成“位移”——步道绕山多走了很多，路程一定更大",
+      "以为“路程不同位移就不同”——位移只看起点和终点",
+      "平均速度用位移，平均速率用路程，两者不能混"
+    ],
+    oneLine: "位移只看首尾，路程要看路线；平均速度用位移，平均速率用路程。",
+    variants: [
+      { q: "在 400 m 标准跑道上跑完两圈回到起点，位移大小和路程分别是？", options: ["0，800 m", "800 m，0", "800 m，800 m"], ans: 0,
+        explain: "回到起点，初末位置重合，位移为 0；路程是轨迹长度 2 × 400 = 800 m。",
+        simple: "跑回原地，位移一定是 0，但腿是真跑累了 800 米。" },
+      { q: "物体从坐标 x = −2 m 的 A 处运动到 x = 3 m 的 B 处，位移是？", options: ["−5 m", "5 m", "1 m", "3 m"], ans: 1,
+        explain: "位移 = 末位置 − 初位置 = 3 − (−2) = 5 m，方向沿 x 轴正方向。",
+        simple: "坐标轴上求位移，直接“后减前”，不要用坐标值本身的大小。" }
+    ]
+  },
+  "ch1:2": {
+    kp: ["参考系的选择", "相对静止（速度相同、位置不变）"],
+    unit: "必修第一册 · 第一章 运动的描述 · 1.1 质点 参考系",
+    src: "2023 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "空中加油时，加油机和受油机必须“贴”在一起飞，三架飞机速度一样、相对位置不变。所以以运油-20 为参考系，歼-16 是静止的。它们对地面都在高速飞行，所以以地面为参考系谁都在动。",
+    steps: [
+      "第一步 想清加油的物理条件：三机必须保持相对位置不变（速度大小、方向都相同）",
+      "第二步 相对位置不变的物体，互为参考系时都是“静止”的 → D 对、C 错",
+      "第三步 以地面为参考系，三架飞机都在飞 → A、B 都错"
+    ],
+    traps: [
+      "以为“飞机在飞，所以一定运动”——运动是相对的，先看清问的是哪个参考系",
+      "把“相对静止”理解成“绝对不动”",
+      "参考系不必是静止的地面，运动的飞机同样能当参考系"
+    ],
+    oneLine: "相对位置不变 = 相对静止；换参考系，结论就换。",
+    variants: [
+      { q: "“舟已行矣，而剑不行”（刻舟求剑），这句话中关于舟与剑的运动所选用的参考系是？", options: ["舟", "河岸", "舟上的人"], ans: 1,
+        explain: "说“舟已行”，是舟相对河岸位置改变；以河岸为参考系，落到水里的剑位置不变，所以说“剑不行”。",
+        simple: "“船走了、剑没走”，比的都是岸边，所以参考系是河岸。" },
+      { q: "舰载机在“辽宁舰”上起飞时，下列说法正确的是？", options: ["以舰载机为参考系，辽宁舰是静止的", "以辽宁舰为参考系，舰载机是运动的", "以舰载机为参考系，舰载机飞行员是运动的"], ans: 1,
+        explain: "舰载机相对航母位置在改变，以航母为参考系是运动的；以舰载机为参考系，航母在后退，而飞行员与机舱相对静止。",
+        simple: "飞机离开船 → 相对船在动；飞行员坐在机舱里 → 相对飞机不动。" }
+    ]
+  },
+  "ch1:3": {
+    kp: ["加速度的定义 a = Δv/Δt"],
+    unit: "必修第一册 · 第一章 运动的描述 · 1.4 速度变化快慢的描述——加速度",
+    src: "2021 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "从 0 加到 30 m/s，5 秒完成。加速度就是“每秒涨多少”：30 ÷ 5 = 6，单位 m/s²。这题给的已经是 m/s，不用换算。",
+    steps: [
+      "第一步 认初末速度：v₀ = 0，v = 30 m/s",
+      "第二步 求速度变化量 Δv = 30 − 0 = 30 m/s",
+      "第三步 a = Δv/Δt = 30/5 = 6.0 m/s²"
+    ],
+    traps: [
+      "把 30 直接当加速度（漏了除以时间）",
+      "把 5 s 当速度用",
+      "若题给的是 km/h，必须先用 3.6 换成 m/s"
+    ],
+    oneLine: "a = Δv/Δt：速度变化量除以时间，单位 m/s²。",
+    variants: [
+      { q: "汽车从静止开始匀加速，10 s 后速度计显示 72 km/h，加速度大小为？", options: ["2 m/s²", "7.2 m/s²", "20 m/s²", "72 m/s²"], ans: 0,
+        explain: "72 km/h = 20 m/s，a = (20 − 0)/10 = 2 m/s²。",
+        simple: "72 除以 3.6 正好是 20，10 秒涨到 20，就是每秒 2。" },
+      { q: "出租车在 10 s 内由 36 km/h 匀加速到 54 km/h，加速度大小为？", options: ["0.5 m/s²", "1.8 m/s²", "5 m/s²", "9 m/s²"], ans: 0,
+        explain: "36 km/h = 10 m/s，54 km/h = 15 m/s，a = (15 − 10)/10 = 0.5 m/s²。",
+        simple: "先换算成 10 和 15，10 秒涨 5，就是每秒 0.5。" }
+    ]
+  },
+  "ch2:0": {
+    kp: ["刹车问题：先判停不停", "平均速度 = 位移 / 时间", "“第 n 秒内”要用时间差"],
+    unit: "必修第一册 · 第二章 匀变速直线运动 · 2.2 速度与时间的关系 / 2.3 位移与时间的关系",
+    src: "湖北省武汉市 2024—2025 学年高一（上）期末物理试卷（真题）",
+    simple: "这题四个选项都在考同一个坑：车到底什么时候停。v₀ = 27、a = 6，停下来要 27÷6 = 4.5 秒。所以第 5 秒里车只走了 0.5 秒（第 4 秒到 4.5 秒），位移 = 3²/(2×6) = 0.75 米。",
+    steps: [
+      "第一步 先算刹车时间 t停 = 27/6 = 4.5 s，这是判断所有选项的“尺子”",
+      "第二步 A：第 1 s 内 x = 27×1 − ½×6×1² = 24 m，不是 27 m",
+      "第三步 B：2 s 末 v = 27 − 12 = 15 m/s，平均速度 (27+15)/2 = 21 m/s，不是 24",
+      "第四步 C：5 s > 4.5 s，位移 = v₀²/(2a) = 729/12 = 60.75 m，不是 60",
+      "第五步 D：第 5 秒只有 4.0～4.5 s 这 0.5 s 在动，4 s 末 v = 3 m/s，位移 3²/(2×6) = 0.75 m ✔"
+    ],
+    traps: [
+      "把 27 m/s 当成“第 1 秒走 27 m”——那是匀速才成立",
+      "5 s 内直接代公式：27×5 − ½×6×25 = 60 m，错的（车 4.5 s 就停了）",
+      "“第 5 s 内”是 4.0～5.0 s 这一段，不是 0～5 s"
+    ],
+    oneLine: "刹车题第一步永远是算 t停，然后用它砍掉多余的时间。",
+    variants: [
+      { q: "汽车以 20 m/s 行驶，紧急刹车加速度大小为 8 m/s²。从开始刹车到停止的位移为？", options: ["10 m", "20 m", "25 m", "50 m"], ans: 2,
+        explain: "x = v²/(2a) = 400/16 = 25 m（t停 = 2.5 s）。",
+        simple: "20² = 400，2×8 = 16，400÷16 = 25。" },
+      { q: "汽车以 30 m/s 行驶，刹车加速度大小为 5 m/s²。刹车后 3 s 内、8 s 内的位移分别是？", options: ["67.5 m、90 m", "67.5 m、105 m", "90 m、90 m", "67.5 m、67.5 m"], ans: 0,
+        explain: "t停 = 6 s。3 s 内：30×3 − ½×5×9 = 67.5 m；8 s 时已停，位移 = 30²/(2×5) = 90 m。",
+        simple: "先算 6 秒停：3 秒照算得 67.5，8 秒只能算到 6 秒的 90。" }
+    ]
+  },
+  "ch2:1": {
+    kp: ["追及问题：追上时位移相等", "注意“先出发”的时间差"],
+    unit: "必修第一册 · 第二章 匀变速直线运动 · 2.3 位移与时间的关系",
+    src: "湖北省十堰市 2024—2025 学年高一上学期期末调研考试（真题）",
+    simple: "追上就是“从同一个路标算起，走了一样远”。摩托晚出发 2 秒，所以摩托车的时间是 t，汽车的时间是 t+2。两边位移相等列等式：½×3.75×t² = 12×(t+2)，解出 t = 8 秒。",
+    steps: [
+      "第一步 设摩托出发后经 t 秒追上：摩托位移 ½at²，汽车位移 v(t+2)",
+      "第二步 列等式 ½×3.75×t² = 12(t+2) → 1.875t² − 12t − 24 = 0",
+      "第三步 化简 t² − 6.4t − 12.8 = 0 → t = 8 s（负根 −1.6 舍去）",
+      "第四步 验算：摩托 ½×3.75×64 = 120 m，汽车 12×10 = 120 m，相等 ✔"
+    ],
+    traps: [
+      "忘了汽车多走 2 s：用 t 代进去会解出错误答案",
+      "把“追上时速度相等”当条件——追上只要求位移相等",
+      "解出根不检验正负与物理意义"
+    ],
+    oneLine: "追及题：位移相等列等式，别漏掉对方先跑的那段时间。",
+    variants: [
+      { q: "接上题，摩托车追上汽车时距路标多远？", options: ["96 m", "108 m", "120 m", "144 m"], ans: 2,
+        explain: "追上用时 8 s，摩托位移 ½×3.75×8² = 120 m；也可用汽车 12×(8+2) = 120 m 验证。",
+        simple: "改问位移，还是同一个 120 米。" },
+      { q: "接上题，摩托车追上汽车之前，两车相距最远时相距多少？", options: ["36 m", "43.2 m", "48 m", "60 m"], ans: 1,
+        explain: "速度相等时相距最远：3.75t₁ = 12 → t₁ = 3.2 s，此时距离 = 12×(3.2+2) − ½×3.75×3.2² = 62.4 − 19.2 = 43.2 m。",
+        simple: "求“最远”，找速度相等那一刻，不是位移相等那一刻。" }
+    ]
+  },
+  "ch2:2": {
+    kp: ["刹车陷阱：给的时间大于刹车时间", "v² = 2ax 不含时间"],
+    unit: "必修第一册 · 第二章 匀变速直线运动 · 2.3 位移与时间的关系",
+    src: "湖北省武汉市 2024—2025 学年高一（上）期末物理试卷（真题·计算题改编为单选）",
+    simple: "刹车 15 m/s、加速度 3，停下来要 15÷3 = 5 秒。题目问 8 秒，可 5 秒以后车一直停着不动，位移只能算 5 秒内的：15²/(2×3) = 37.5 米。24 米是直接把 8 秒代进公式算出来的，正好是陷阱。",
+    steps: [
+      "第一步 先算 t停 = v₀/a = 15/3 = 5 s",
+      "第二步 8 s > 5 s → 只能算 5 s 的位移",
+      "第三步 x = v₀²/(2a) = 225/6 = 37.5 m",
+      "第四步 反查陷阱：15×8 − ½×3×8² = 24 m，正是 A 选项"
+    ],
+    traps: [
+      "直接代题给时间：x = v₀t − ½at²，得到 24 m",
+      "用 v²/a 得 45 m（少除了一个 2）",
+      "算完不检查“这段时间里车还在不在动”"
+    ],
+    oneLine: "题给时间超过刹车时间，就按刹车时间算，多出来的时间车没动。",
+    variants: [
+      { q: "汽车刹车前速度 20 m/s，加速度大小 4 m/s²，刹车后 6 s 内位移为？", options: ["48 m", "50 m", "60 m", "72 m"], ans: 1,
+        explain: "t停 = 5 s，6 s 内实际只动 5 s：x = 400/(2×4) = 50 m（直接代 6 s 会得 48 m）。",
+        simple: "先算 5 秒停，答案只能按 5 秒算：50 米。" },
+      { q: "汽车匀减速经 4 s 停止，最后 1 s 内位移为 0.5 m，加速度大小为？", options: ["0.5 m/s²", "1 m/s²", "2 m/s²", "4 m/s²"], ans: 1,
+        explain: "逆向看成初速度为 0 的匀加速，最后 1 s 的 0.5 m = ½a×1²，得 a = 1 m/s²。",
+        simple: "倒着看：从静止跑 1 秒走 0.5 米，a 就是 1。" }
+    ]
+  },
+  "ch2:3": {
+    kp: ["位移公式解一元二次方程", "两个根要按物理情境取舍"],
+    unit: "必修第一册 · 第二章 匀变速直线运动 · 2.3 位移与时间的关系",
+    src: "湖北省武汉市 2024—2025 学年高一（上）期末物理试卷（真题·计算题改编为单选）",
+    simple: "30 = 15t − 1.5t²，整理成 t² − 10t + 20 = 0，两个根 2.76 s 和 7.24 s。但车 5 秒就停了，7.24 秒那个根现实中不存在（车不会倒退），所以答案是约 2.8 秒。",
+    steps: [
+      "第一步 列位移公式 30 = 15t − ½×3×t²",
+      "第二步 整理成 t² − 10t + 20 = 0，用求根公式得 t = 5 ± √5",
+      "第三步 得 t₁ ≈ 2.76 s，t₂ ≈ 7.24 s",
+      "第四步 用 t停 = 5 s 检验：7.24 s 时车早已停止 → 舍去，取 2.8 s"
+    ],
+    traps: [
+      "算出两个正根就随便挑一个",
+      "忘了车会停，以为 7.2 s 时车还在运动",
+      "½at² 的符号写反，方程列错"
+    ],
+    oneLine: "二次方程有两个根时，用“车停不停”把不可能的根筛掉。",
+    variants: [
+      { q: "汽车刹车前 12 m/s，加速度大小 4 m/s²，从开始刹车到位移 16 m 所经历的时间为？", options: ["2 s", "3 s", "4 s", "6 s"], ans: 0,
+        explain: "16 = 12t − 2t² → t² − 6t + 8 = 0 → t = 2 s 或 4 s；t停 = 3 s，4 s 不可能，取 2 s。",
+        simple: "先算 3 秒停，所以 4 秒那个根直接划掉。" },
+      { q: "汽车刹车前 10 m/s，加速度大小 2 m/s²，从开始刹车到位移 16 m 所经历的时间为？", options: ["2 s", "4 s", "5 s", "8 s"], ans: 0,
+        explain: "16 = 10t − t² → t² − 10t + 16 = 0 → t = 2 s 或 8 s；t停 = 5 s，8 s 已停，取 2 s。",
+        simple: "同样两个根，8 秒早就停了，只能是 2 秒。" }
+    ]
+  },
+  "ch3:0": {
+    kp: ["弹力产生的原因（施力物体发生形变）", "弹力方向垂直于接触面", "弹力 ≠ 重力"],
+    unit: "必修第一册 · 第三章 相互作用——力 · 3.1 重力与弹力",
+    src: "湖北省十堰市 2024—2025 学年高一上学期期末调研考试（真题）",
+    simple: "谁形变，谁“发力”。桌面被苹果压得凹下去一点，它要弹回来，于是给苹果一个向上支持力。反过来，苹果也被压扁了，它给桌面一个向下的压力。两个力来自不同物体的形变，大小相等但不是同一个力，更不是重力。",
+    steps: [
+      "第一步 记住口诀：弹力由“施力物体的形变”产生",
+      "第二步 苹果受到的支持力，施力物体是桌面 → 来自桌面的形变 ✔ D 对",
+      "第三步 桌面受到的压力，施力物体是苹果 → 来自苹果的形变，B 错",
+      "第四步 压力与重力产生原因不同、施力物体不同，不是同一个力，C 错"
+    ],
+    traps: [
+      "以为“苹果压桌面，只有桌面形变”——两者都形变",
+      "把桌面受到的压力说成“由桌面形变产生”——那是它自己发出去的力",
+      "把支持力直接等于重力（只有静止在水平面且无其他力时才数值相等）"
+    ],
+    oneLine: "弹力来自施力物体的形变：谁给力，谁形变。",
+    variants: [
+      { q: "关于弹力，下列说法正确的是？", options: ["只有相互接触的物体之间才可能产生弹力", "两物体接触就一定有弹力", "放在水平桌面上的书受到的支持力，是书发生形变产生的"], ans: 0,
+        explain: "弹力需要“接触 + 弹性形变”两个条件，仅有接触不一定有；书受到的支持力来自桌面的形变。",
+        simple: "接触只是前提，还得“压变形”才有弹力。" },
+      { q: "静止在粗糙斜面上的物体，斜面对它的弹力方向是？", options: ["竖直向上", "垂直于斜面向上", "沿斜面向上"], ans: 1,
+        explain: "支持力垂直于接触面（斜面）指向被支持的物体；沿斜面的是摩擦力，竖直向上的是重力方向。",
+        simple: "支持力永远垂直于接触面，不竖直、也不沿斜面。" }
+    ]
+  },
+  "ch3:1": {
+    kp: ["滑动摩擦力 f = μN", "N 是垂直于接触面的正压力"],
+    unit: "必修第一册 · 第三章 相互作用——力 · 3.2 摩擦力",
+    src: "2021 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "擦黑板时黑板擦在滑动，属于滑动摩擦，直接用 f = μN。题里已经给了对黑板的压力 6.0 N，它就是 N：0.3 × 6.0 = 1.8 N。别把黑板擦的重力当成 N——重力竖直向下，压不到黑板上。",
+    steps: [
+      "第一步 判断摩擦类型：黑板擦在动 → 滑动摩擦",
+      "第二步 找正压力：题给“对黑板的压力 6.0 N”，这就是 N",
+      "第三步 f = μN = 0.3 × 6.0 = 1.8 N"
+    ],
+    traps: [
+      "把黑板擦的重量当 N（竖直方向的重力压不到黑板上）",
+      "用 6.0/0.3 = 20 N（公式除反了）",
+      "滑动摩擦与接触面积、滑动快慢无关，只与 μ 和 N 有关"
+    ],
+    oneLine: "滑动摩擦 f = μN，N 是垂直于接触面的压力，不是重力。",
+    variants: [
+      { q: "重 20 N 的物体放在水平地面上，用 4 N 的水平拉力拉它，物体未动，μ = 0.25。它受到的摩擦力是？", options: ["4 N，方向与拉力相反", "5 N，方向与拉力相反", "10 N，方向与拉力相反"], ans: 0,
+        explain: "没拉动 → 静摩擦，大小由二力平衡决定等于 4 N；μN = 5 N 只是最大静摩擦。",
+        simple: "没拉动，推多少它就还多少；5 N 只是“最多能还多少”。" },
+      { q: "重 30 N 的物体放在水平面上，μ = 0.3。用 8 N 的水平力拉它时物体未动，改用 12 N 拉时物体滑动。这两次摩擦力分别是？", options: ["8 N 和 12 N", "12 N 和 9 N", "8 N 和 9 N", "9 N 和 12 N"], ans: 2,
+        explain: "最大静摩擦约 μN = 9 N。8 N 没拉动，是静摩擦 8 N；12 N 已超过 9 N，物体滑动，摩擦变为滑动摩擦 9 N。",
+        simple: "没拉动时摩擦跟着拉力走；一旦拉动，摩擦就固定在 9 N。" }
+    ]
+  },
+  "ch3:2": {
+    kp: ["胡克定律 F = kx", "x 是形变量（伸长量或压缩量），不是弹簧总长"],
+    unit: "必修第一册 · 第三章 相互作用——力 · 3.1 重力与弹力",
+    src: "2021 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "胡克定律只有一句：F = kx。k 是 100 N/m，x 是“拉伸了 0.02 m”，直接乘：100 × 0.02 = 2 N。题里 x 已经是米，不用换算；这一类题最容易错的地方是把“弹簧长度”当成 x。",
+    steps: [
+      "第一步 认 k = 100 N/m，形变量 x = 0.02 m（已是国际单位）",
+      "第二步 F = kx = 100 × 0.02 = 2 N",
+      "第三步 方向：被拉伸的弹簧要缩回去 → 沿弹簧向内拉物体"
+    ],
+    traps: [
+      "把 x 当成弹簧总长（如总长 20 cm = 0.2 m），算出 20 N",
+      "x 给的是 cm 却不换算：100 × 2 = 200 N",
+      "把 k 和 F 的位置搞反（k = F/x）"
+    ],
+    oneLine: "F = kx：x 只算“变了多少”，且必须是米。",
+    variants: [
+      { q: "劲度系数 200 N/m 的弹簧被拉长 15 cm，弹力为？", options: ["30 N，沿弹簧指向收缩方向", "30 N，沿弹簧指向伸长方向", "300 N，沿弹簧指向收缩方向", "3000 N，沿弹簧指向收缩方向"], ans: 0,
+        explain: "15 cm = 0.15 m，F = 200 × 0.15 = 30 N；被拉长的弹簧要恢复原长，对物体沿弹簧向内拉。",
+        simple: "200 × 0.15 = 30，别忘了先把厘米换成米。" },
+      { q: "劲度系数 500 N/m 的弹簧竖直悬挂 2 kg 的重物，静止时伸长量为（g 取 10 m/s²）？", options: ["2 cm", "4 cm", "10 cm", "25 cm"], ans: 1,
+        explain: "平衡时 F = mg = 20 N，x = F/k = 20/500 = 0.04 m = 4 cm。",
+        simple: "先求 20 N 的力，再除以 500，得 0.04 米 = 4 厘米。" }
+    ]
+  },
+  "ch3:3": {
+    kp: ["两力合力范围 |F₁ − F₂| ≤ F ≤ F₁ + F₂", "三个力能否合力为零的判定"],
+    unit: "必修第一册 · 第三章 相互作用——力 · 3.4 力的合成与分解",
+    src: "湖北省随州市部分高中 2025 年元月期末联考（真题）",
+    simple: "三个力的最小合力只有一种算法：把最大的那个，跟另外两个之和比。8 比 3+6 = 9 小，说明三个力能首尾相接围成三角形，合力可以是 0。而 3:6:2 里 6 比 3+2 = 5 大，怎么摆都差 1 N，最小合力是 1 N。",
+    steps: [
+      "第一步 记住判据：最大力 ≤ 其余两力之和 → 三力能合力为零",
+      "第二步 看 3:6:8：8 < 3+6 = 9 → 能围成三角形，最小合力 0 ✔ B 对",
+      "第三步 看 3:6:2：6 > 3+2 = 5 → 最小合力 = 6 − 5 = 1 N ≠ 0，D 错",
+      "第四步 A 错在“最小值一定是 0”；C 也错（两个等大力夹角 120° 时，合力恰好等于分力大小）"
+    ],
+    traps: [
+      "以为三个力一定能抵消——要看最大的那个是否“超出”",
+      "把比值当实际数值（3:6:8 只是比例，判三角形只看比例关系）",
+      "记错范围：两力合力范围是 |F₁−F₂| 到 F₁+F₂，不是 0 到 F₁+F₂"
+    ],
+    oneLine: "三力能否为零：最大力 ≤ 另外两个之和。",
+    variants: [
+      { q: "两个共点力大小分别为 6 N 和 8 N，它们的合力大小不可能是？", options: ["1 N", "7 N", "10 N", "14 N"], ans: 0,
+        explain: "合力范围 |8−6| = 2 N 到 8+6 = 14 N，1 N 超出。",
+        simple: "6 和 8 的合力只能在 2～14 N 之间，1 N 太小了。" },
+      { q: "三个共点力分别为 4 N、7 N、10 N，它们的合力最小值是？", options: ["0", "1 N", "3 N", "21 N"], ans: 0,
+        explain: "最大 10 N < 4+7 = 11 N，三力可围成三角形，最小合力为 0。",
+        simple: "10 比 11 小一点点，正好能闭合，最小就是 0。" }
+    ]
+  },
+  "ch4:0": {
+    kp: ["倾斜传送带的相对运动", "a = g(μcosθ − sinθ)", "共速后能否保持相对静止（μ 与 tanθ 比较）", "分段求时间"],
+    unit: "必修第一册 · 第四章 牛顿运动定律 · 4.5 牛顿运动定律的应用（传送带模型）",
+    src: "湖北省 2024—2025 学年秋季学期高一期末联考（真题·计算题改编为单选）",
+    simple: "行李刚放上去是静止的，传送带在往上跑，所以行李相对带“往下滑”，摩擦沿斜面向上带着它加速：a = g(μcosθ − sinθ) = 10×(0.8×0.8 − 0.6) = 0.4 m/s²。加到 2 m/s 要 5 秒、走 5 米；剩余 5 米因为 μ = 0.8 > tan37° = 0.75，能稳稳跟着带匀速，用 2.5 秒。总共 7.5 秒。",
+    steps: [
+      "第一步 判摩擦方向：行李速度小于带速 → 相对带向下 → 摩擦沿斜面向上",
+      "第二步 求加速度：ma = μmgcosθ − mgsinθ → a = g(μcosθ − sinθ) = 0.4 m/s²",
+      "第三步 加速段：t₁ = v/a = 5 s，x₁ = ½×0.4×25 = 5 m",
+      "第四步 判共速后：μ = 0.8 > tan37° = 0.75，静摩擦足以托住 → 一起匀速，剩 5 m 用 2.5 s",
+      "第五步 总时间 = 5 + 2.5 = 7.5 s"
+    ],
+    traps: [
+      "把加速段位移按 x = vt 算成 10 m，误以为全程在加速",
+      "忘了判断“共速后能不能一起走”：μ < tanθ 会继续加速下滑，μ > tanθ 才一起匀速",
+      "sin 和 cos 用反：沿斜面是 gsinθ，压紧斜面的是 mgcosθ"
+    ],
+    oneLine: "倾斜传送带：先算 a = g(μcosθ − sinθ)，再看 μ 与 tanθ 决定共速后匀速还是继续加速。",
+    variants: [
+      { q: "传送带以 2 m/s 沿倾角 37° 向上运行，物块无初速放上，μ = 0.85（g 取 10，sin37° = 0.6，cos37° = 0.8）。物块加速到与带共速所用时间为？", options: ["1.25 s", "2 s", "2.5 s", "5 s"], ans: 2,
+        explain: "a = 10×(0.85×0.8 − 0.6) = 0.8 m/s²，t = v/a = 2/0.8 = 2.5 s。",
+        simple: "先算出 0.8 的加速度，2 除以 0.8 就是 2.5 秒。" },
+      { q: "接上题，物块加速阶段沿斜面滑过的距离为？", options: ["1.25 m", "2.5 m", "5 m", "10 m"], ans: 1,
+        explain: "x = ½at² = ½×0.8×2.5² = 2.5 m。",
+        simple: "½ × 0.8 × 6.25 = 2.5 米。" }
+    ]
+  },
+  "ch4:1": {
+    kp: ["超重失重判据：只看加速度方向", "与速度方向无关"],
+    unit: "必修第一册 · 第四章 牛顿运动定律 · 4.6 超重与失重",
+    src: "2021 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "只认一句话：加速度朝上就超重，加速度朝下就失重，跟电梯往上还是往下走没关系。加速上升 → a 向上 → 超重；减速上升 → a 向下 → 失重；加速下降 → a 向下 → 失重；减速下降 → a 向上 → 超重。",
+    steps: [
+      "第一步 逐项判断 a 的方向（不看速度方向）",
+      "第二步 加速上升：a 向上 → N > mg，超重 ✔ A 对",
+      "第三步 减速上升：a 向下 → 失重，B 错；加速下降：a 向下 → 失重，C 错",
+      "第四步 减速下降：速度向下但在减小，a 向上 → 超重，D 错"
+    ],
+    traps: [
+      "把“上升”等同于“超重”——减速上升其实失重",
+      "以为超重时重力变大：重力没变，变的是支持力（视重）",
+      "完全失重时 N = 0，但重力仍然存在"
+    ],
+    oneLine: "超重失重只看 a 的方向：朝上超重，朝下失重。",
+    variants: [
+      { q: "电梯减速下降的过程中，人对电梯地板的压力？", options: ["大于重力", "小于重力", "等于重力", "无法判断"], ans: 0,
+        explain: "向下运动但在减速，速度向下、加速度向上，属超重，N > mg。",
+        simple: "往下走但速度在变小，加速度朝上，所以超重，压力大于重力。" },
+      { q: "质量 50 kg 的人站在电梯里的体重计上，电梯以 2 m/s² 的加速度加速上升，示数为（g 取 10 m/s²）？", options: ["400 N", "500 N", "600 N", "1000 N"], ans: 2,
+        explain: "N = m(g + a) = 50×(10 + 2) = 600 N。",
+        simple: "50 乘 12 等于 600，比平时“重”了 100 N。" }
+    ]
+  },
+  "ch4:2": {
+    kp: ["F合 = ma", "由运动（加速度）反推合力"],
+    unit: "必修第一册 · 第四章 牛顿运动定律 · 4.3 牛顿第二定律",
+    src: "2021 年湖北省普通高中学业水平合格性考试（真题）",
+    simple: "给了质量 50 kg、加速度 2 m/s²，直接乘：F合 = ma = 50 × 2 = 100 N。问的是“合外力”，不是她蹬地的力，也不是重力——重力竖直向下 500 N，已经算在合力里面了。",
+    steps: [
+      "第一步 找已知：m = 50 kg，a = 2 m/s²",
+      "第二步 F合 = ma = 50 × 2 = 100 N",
+      "第三步 注意 100 N 是合力，不是某个具体的力"
+    ],
+    traps: [
+      "把 500 N 的重力当答案（问的是合外力）",
+      "用 F = mg 算成 500 N",
+      "单位：kg × m/s² = N，不用再乘 10"
+    ],
+    oneLine: "F合 = ma：质量乘加速度就是合力，不是重力。",
+    variants: [
+      { q: "质量 2 kg 的物体在光滑水平面上受到 6 N 的水平恒力，加速度大小为？", options: ["1.5 m/s²", "3 m/s²", "6 m/s²", "12 m/s²"], ans: 1,
+        explain: "a = F/m = 6/2 = 3 m/s²。",
+        simple: "6 除以 2 就是 3。" },
+      { q: "质量 60 kg 的运动员起跑，0.5 s 内速度由 0 增到 3 m/s，她受到的合外力约为？", options: ["180 N", "360 N", "600 N", "720 N"], ans: 1,
+        explain: "a = Δv/Δt = 3/0.5 = 6 m/s²，F = ma = 60 × 6 = 360 N。",
+        simple: "先算 6 的加速度，再乘 60 得 360 牛。" }
+    ]
+  },
+  "ch4:3": {
+    kp: ["整体法求加速度", "隔离法求内力（绳张力）", "连接体的“力的分配”"],
+    unit: "必修第一册 · 第四章 牛顿运动定律 · 4.5 牛顿运动定律的应用（连接体）",
+    src: "人教版必修第一册 课后习题演变（连接体·先整体后隔离）",
+    simple: "先用整体算加速度：12 N 拉着总共 3 kg，a = 4 m/s²。再单独看被绳拉着的那块（2 kg），它水平方向只受绳的拉力，所以 T = 2 × 4 = 8 N。",
+    steps: [
+      "第一步 整体：a = F/(m₁+m₂) = 12/3 = 4 m/s²",
+      "第二步 隔离被绳拉着的 2 kg 木块：T = m₁a = 2 × 4 = 8 N",
+      "第三步 交叉验证：隔离被 F 拉的 1 kg 木块，T = F − m₂a = 12 − 4 = 8 N"
+    ],
+    traps: [
+      "4 N 是 1 kg 那块的 m₂a，不是绳张力",
+      "12 N 是外力 F，绳张力一定小于 F（要留一部分给另一块加速）",
+      "6 N 是把 12 N 平均分给两块的错觉，应按质量比例分"
+    ],
+    oneLine: "连接体：先整体求 a，再隔离求内力。",
+    variants: [
+      { q: "光滑水平面上 1 kg 与 3 kg 两木块用轻绳相连，F = 16 N 拉 3 kg 那块，绳中张力为？", options: ["4 N", "8 N", "12 N", "16 N"], ans: 0,
+        explain: "a = 16/4 = 4 m/s²，绳拉 1 kg 木块：T = 1 × 4 = 4 N。",
+        simple: "整体 4 m/s²，被绳拉的那块只有 1 kg，所以张力只有 4 N。" },
+      { q: "水平面 μ = 0.2，2 kg 与 1 kg 两木块用轻绳相连，F = 18 N 拉 1 kg 那块，绳中张力为（g 取 10 m/s²）？", options: ["6 N", "8 N", "12 N", "18 N"], ans: 2,
+        explain: "整体：a = [F − μ(m₁+m₂)g]/(m₁+m₂) = (18 − 6)/3 = 4 m/s²；隔离 2 kg：T − μ m₁ g = m₁a，T = 8 + 4 = 12 N。",
+        simple: "有摩擦时，绳张力要“多出一份”来克服那块自己的摩擦：8 + 4 = 12。" }
+    ]
+  },
+  "ch1:4": {
+    kp: ["x-t 图象的斜率表示速度", "图象与运动状态的对应", "位移与路程的区别"],
+    unit: "必修第一册 · 第一章 运动的描述 · 1.3 位置变化快慢的描述——速度",
+    src: "湖北省十堰市 2024—2025 学年高一上学期期末调研考试（真题·改编）",
+    simple: "x-t 图象只读一件事：斜率。斜着向上 → 向前走（斜得越陡走得越快）；斜率为 0 → 停着不动；斜向下 → 往回走。0～2 s 是一条直线斜向上，所以是匀速前进 8 米；2～4 s 是水平线，停着；4～6 s 斜向下，匀速退回起点。整段回到起点，位移是 0，走过的路程才是 16 米。",
+    steps: [
+      "第一步 记死一句话：x-t 图的斜率 = 速度（斜率恒定 = 匀速）",
+      "第二步 0～2 s 斜率为正且不变 → 匀速前进（不是匀加速），A 错",
+      "第三步 2～4 s 斜率为 0 → 位置不变 = 静止，B 对",
+      "第四步 4～6 s 斜率为负且不变 → 匀速往回走（不是匀加速），C 错",
+      "第五步 起点在 x = 0、6 s 末也回到 x = 0 → 位移 0，16 m 是路程，D 错"
+    ],
+    traps: [
+      "看到斜线就以为是“匀加速”——x-t 图的直线其实是匀速，匀加速是曲线",
+      "把斜率为 0 当成“速度为零但还在往哪走”——它就是原地不动",
+      "把路程当位移：来回走 8+8 = 16 m，位移却是 0"
+    ],
+    oneLine: "x-t 图：斜率是速度，直线就一定匀速。",
+    variants: [
+      { q: "同一图象中，4～6 s 内物体运动的速度是？", svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='10' x2='50' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='90' y1='10' x2='90' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='130' y1='10' x2='130' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='170' y1='10' x2='170' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='210' y1='10' x2='210' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='250' y1='10' x2='250' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='10' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='130' x2='290' y2='130' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='90' x2='290' y2='90' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='50' x2='290' y2='50' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='10' x2='290' y2='10' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='170' x2='294' y2='170' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='8' x2='50' y2='172' stroke='#64748b' stroke-width='1.6'/><polyline points='50,170 130,10 210,10 290,170' fill='none' stroke='#2563eb' stroke-width='2.5'/><text x='90' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='130' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='170' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='210' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='250' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='44' y='134' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='94' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>4</text><text x='44' y='54' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>6</text><text x='44' y='14' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>8</text><text x='52' y='18' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>x/m</text><text x='300' y='186' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>", options: ["4 m/s，方向与正方向相同", "4 m/s，方向与正方向相反", "8 m/s，方向与正方向相反", "2 m/s，方向与正方向相反"], ans: 1,
+        explain: "4～6 s 内位置由 8 m 回到 0，位移变化 −8 m，时间 2 s，v = −8/2 = −4 m/s，大小为 4 m/s，方向与正方向相反。",
+        simple: "2 秒退回 8 米，每秒退 4 米，负号表示往回。" },
+      { q: "同一图象中，0～4 s 内物体的平均速度是？", svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='10' x2='50' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='90' y1='10' x2='90' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='130' y1='10' x2='130' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='170' y1='10' x2='170' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='210' y1='10' x2='210' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='250' y1='10' x2='250' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='10' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='130' x2='290' y2='130' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='90' x2='290' y2='90' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='50' x2='290' y2='50' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='10' x2='290' y2='10' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='170' x2='294' y2='170' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='8' x2='50' y2='172' stroke='#64748b' stroke-width='1.6'/><polyline points='50,170 130,10 210,10 290,170' fill='none' stroke='#2563eb' stroke-width='2.5'/><text x='90' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='130' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='170' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='210' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='250' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='44' y='134' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='94' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>4</text><text x='44' y='54' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>6</text><text x='44' y='14' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>8</text><text x='52' y='18' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>x/m</text><text x='300' y='186' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>", options: ["1 m/s", "2 m/s", "4 m/s", "0"], ans: 1,
+        explain: "0～4 s 位移 = 8 − 0 = 8 m，时间 4 s，平均速度 = 8/4 = 2 m/s（方向沿正方向）。",
+        simple: "前 2 秒走完 8 米，后 2 秒原地不动，平均下来每秒 2 米。" }
+    ]
+  },
+  "ch2:4": {
+    kp: ["v-t 图象：斜率 = 加速度", "v-t 图象面积 = 位移", "平均速度 = 位移 / 时间"],
+    unit: "必修第一册 · 第二章 匀变速直线运动 · 2.2 速度与时间的关系",
+    src: "湖北省 2024—2025 学年秋季学期高一期末联考（真题·改编）",
+    simple: "v-t 图象要读两样东西：① 斜率 → 加速度；② 图线下面的面积 → 位移。甲的线从 0 升到 10，斜率是 2，所以加速度 2 m/s²；面积是三角形 (½×5×10) = 25 米，所以平均速度 5 m/s。乙是水平线，速度一直 6 m/s，5 秒走 30 米。",
+    steps: [
+      "第一步 读斜率：甲 a = 10/5 = 2 m/s²（B 说 1，错）",
+      "第二步 读面积：甲位移 = ½×5×10 = 25 m，平均速度 = 25/5 = 5 m/s ✔ A 对",
+      "第三步 乙匀速 6 m/s，位移 = 6×5 = 30 m（C 说 25 m，错）",
+      "第四步 5 s 末甲 25 m、乙 30 m，乙在前，没相遇（D 错）"
+    ],
+    traps: [
+      "把斜率当速度、把纵坐标当加速度——v-t 图纵坐标才是速度",
+      "匀变速求平均速度，别用 (0+10)/2 之外的方法硬算路程",
+      "“相遇”要看位移是否相等，还要看是否同时同地出发"
+    ],
+    oneLine: "v-t 图：斜率是加速度，面积是位移。",
+    variants: [
+      { q: "同一图象中，甲的加速度与乙的加速度分别是？", svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='30' x2='50' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='98' y1='30' x2='98' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='146' y1='30' x2='146' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='194' y1='30' x2='194' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='242' y1='30' x2='242' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='30' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='142' x2='290' y2='142' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='114' x2='290' y2='114' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='86' x2='290' y2='86' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='58' x2='290' y2='58' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='30' x2='290' y2='30' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='170' x2='294' y2='170' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='28' x2='50' y2='172' stroke='#64748b' stroke-width='1.6'/><polyline points='50,170 290,30' fill='none' stroke='#2563eb' stroke-width='2.5'/><polyline points='50,86 290,86' fill='none' stroke='#f59e0b' stroke-width='2.5'/><text x='98' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='146' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='194' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='242' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='290' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='44' y='146' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='118' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>4</text><text x='44' y='90' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>6</text><text x='44' y='62' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>8</text><text x='44' y='34' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>10</text><text x='244' y='44' font-size='11' fill='#2563eb' text-anchor='start' font-family='sans-serif'>甲</text><text x='244' y='80' font-size='11' fill='#b45309' text-anchor='start' font-family='sans-serif'>乙</text><text x='52' y='18' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>v/(m·s⁻¹)</text><text x='300' y='186' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>", options: ["2 m/s²、0", "2 m/s²、6 m/s²", "1 m/s²、0", "0、0"], ans: 0,
+        explain: "甲斜率 10/5 = 2 m/s²；乙是水平线，速度不变，加速度为 0。",
+        simple: "斜线才有加速度，水平线加速度是 0。" },
+      { q: "同一图象中，5 s 内甲、乙两车的位移分别是？", svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='30' x2='50' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='98' y1='30' x2='98' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='146' y1='30' x2='146' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='194' y1='30' x2='194' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='242' y1='30' x2='242' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='30' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='142' x2='290' y2='142' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='114' x2='290' y2='114' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='86' x2='290' y2='86' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='58' x2='290' y2='58' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='30' x2='290' y2='30' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='170' x2='294' y2='170' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='28' x2='50' y2='172' stroke='#64748b' stroke-width='1.6'/><polyline points='50,170 290,30' fill='none' stroke='#2563eb' stroke-width='2.5'/><polyline points='50,86 290,86' fill='none' stroke='#f59e0b' stroke-width='2.5'/><text x='98' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='146' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='194' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='242' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='290' y='184' font-size='10' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='44' y='146' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='118' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>4</text><text x='44' y='90' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>6</text><text x='44' y='62' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>8</text><text x='44' y='34' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>10</text><text x='244' y='44' font-size='11' fill='#2563eb' text-anchor='start' font-family='sans-serif'>甲</text><text x='244' y='80' font-size='11' fill='#b45309' text-anchor='start' font-family='sans-serif'>乙</text><text x='52' y='18' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>v/(m·s⁻¹)</text><text x='300' y='186' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>", options: ["25 m、30 m", "30 m、25 m", "50 m、30 m", "25 m、25 m"], ans: 0,
+        explain: "甲：三角形面积 ½×5×10 = 25 m；乙：矩形面积 6×5 = 30 m。",
+        simple: "斜线的面积按三角形算，水平线按长方形算。" }
+    ]
+  },
+  "ch3:4": {
+    kp: ["胡克定律 F = kx", "F-x 图象的斜率 = 劲度系数 k"],
+    unit: "必修第一册 · 第三章 相互作用——力 · 3.1 重力与弹力",
+    src: "湖北省十堰市 2024—2025 学年高一上学期期末调研考试（实验题改编）",
+    simple: "F-x 图象横轴是伸长量、纵轴是弹力，正好对应 F = kx。直线的斜率就是 k：取图上一点，x = 0.10 m 时 F = 20 N，k = 20 ÷ 0.10 = 200 N/m。这类实验题几乎必考“斜率代表什么”。",
+    steps: [
+      "第一步 认清坐标：横轴 x 是伸长量（单位 m），纵轴 F 是弹力（单位 N）",
+      "第二步 图线过原点、是直线 → 满足 F = kx",
+      "第三步 取一点读坐标：x = 0.10 m，F = 20 N",
+      "第四步 k = F/x = 20/0.10 = 200 N/m"
+    ],
+    traps: [
+      "用 F/x 时 x 忘记换成米（比如把 0.10 当 10）",
+      "把斜率倒过来算成 x/F（那是“柔度”，不是劲度系数）",
+      "图线不过原点时要先扣掉原长偏移，这里过原点所以可直接算"
+    ],
+    oneLine: "F-x 图的斜率就是劲度系数 k。",
+    variants: [
+      { q: "该弹簧伸长 0.05 m 时，弹力大小为？", options: ["5 N", "10 N", "20 N", "40 N"], ans: 1,
+        explain: "F = kx = 200 × 0.05 = 10 N。",
+        simple: "200 乘 0.05 等于 10。" },
+      { q: "若用该弹簧竖直悬挂 4 N 的重物，静止时弹簧的伸长量为？", options: ["1 cm", "2 cm", "4 cm", "20 cm"], ans: 1,
+        explain: "平衡时 F = 4 N，x = F/k = 4/200 = 0.02 m = 2 cm。",
+        simple: "4 除以 200 等于 0.02 米，也就是 2 厘米。" }
+    ]
+  },
+  "ch4:4": {
+    kp: ["超重失重判据（只看 a 的方向）", "a-t 图象面积 = 速度变化量"],
+    unit: "必修第一册 · 第四章 牛顿运动定律 · 4.6 超重与失重",
+    src: "湖北省武汉市 2024—2025 学年高一（上）期末物理试卷（真题·改编）",
+    simple: "先看正负：图象在时间轴上方表示 a 向上，人就被“顶”着，超重；在轴下方表示 a 向下，人就失重。2～4 s 正好压在时间轴上，a = 0，既不超重也不失重。再看速度：a-t 图线下面的面积就是速度的变化量，0～2 s 涨到 4 m/s，2～4 s 不变，4～6 s 又降回 0，所以 6 s 末电梯正好停住。",
+    steps: [
+      "第一步 0～2 s 图线在轴上方，a 向上 → 超重；4～6 s 在轴下方，a 向下 → 失重，A 对",
+      "第二步 6 s 末速度：面积 4 + 8 − 4 = ... 用分段算：0～2 增 4，2～4 不变，4～6 减 4 → 6 s 末速度为 0，B 错",
+      "第三步 2～4 s a = 0 → 不超重也不失重，C 错",
+      "第四步 上升高度：4 m + 8 m + 4 m = 16 m，D 说 24 m 错"
+    ],
+    traps: [
+      "把“时间轴下方”当成失重以外的东西——下方就是 a 向下",
+      "以为 a = 0 就是失重——a = 0 时 N = mg，完全正常",
+      "a-t 图的面积给的是速度变化量，不是位移，位移还要再积一次"
+    ],
+    oneLine: "a-t 图：轴上方超重、轴下方失重，面积算速度变化。",
+    variants: [
+      { q: "同一图象中，2 s 末与 4 s 末电梯的速度分别是？", svg: "<svg viewBox='0 0 320 210' style='width:100%;max-width:420px;height:auto;display:block;margin:2px 0 10px'><rect width='320' height='210' fill='#ffffff'/><line x1='50' y1='44' x2='50' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='80' y1='44' x2='80' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='110' y1='44' x2='110' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='140' y1='44' x2='140' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='170' y1='44' x2='170' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='200' y1='44' x2='200' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='230' y1='44' x2='230' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='260' y1='44' x2='260' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='290' y1='44' x2='290' y2='176' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='50' x2='290' y2='50' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='110' x2='290' y2='110' stroke='#e2e8f0' stroke-width='1'/><line x1='50' y1='170' x2='290' y2='170' stroke='#e2e8f0' stroke-width='1'/><line x1='48' y1='110' x2='294' y2='110' stroke='#64748b' stroke-width='1.6'/><line x1='50' y1='42' x2='50' y2='178' stroke='#64748b' stroke-width='1.6'/><polyline points='50,50 110,50 110,110 170,110 170,170 230,170 230,110 290,110' fill='none' stroke='#2563eb' stroke-width='2.5'/><text x='80' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>1</text><text x='110' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>2</text><text x='140' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>3</text><text x='170' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>4</text><text x='200' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>5</text><text x='230' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>6</text><text x='260' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>7</text><text x='290' y='190' font-size='9' fill='#475569' text-anchor='middle' font-family='sans-serif'>8</text><text x='44' y='54' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>2</text><text x='44' y='113' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>0</text><text x='44' y='174' font-size='10' fill='#475569' text-anchor='end' font-family='sans-serif'>−2</text><text x='52' y='20' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>a/(m·s⁻²)</text><text x='300' y='190' font-size='11' fill='#334155' text-anchor='start' font-family='sans-serif'>t/s</text></svg>", options: ["4 m/s、4 m/s", "2 m/s、4 m/s", "4 m/s、0", "0、0"], ans: 0,
+        explain: "0～2 s 速度增 2×2 = 4 m/s；2～4 s a = 0，速度保持 4 m/s。",
+        simple: "加速度 2 跑 2 秒得 4，然后匀速保持不变。" },
+      { q: "同一图象中，0～6 s 内电梯上升的高度是？", options: ["8 m", "12 m", "16 m", "24 m"], ans: 2,
+        explain: "0～2 s：½×2×4 = 4 m；2～4 s：4×2 = 8 m；4～6 s：4×2 − ½×2×4 = 4 m；合计 16 m。",
+        simple: "三段相加：4 + 8 + 4 = 16 米。" }
+    ]
+  }
+
+};
+
+function qm(chId, qi) {
+  return QMETA[chId + ":" + qi] || { kp: [], unit: "", simple: "", variants: [] };
+}
+
+/* 题目正文 + 图像（图像题专用） */
+function qbody(q) {
+  return q.q + (q.svg ? q.svg : "");
+}
+
+/* =========================================================
+   状态
+========================================================= */
+let currentUser = null;
+let data = { records: {}, wrongs: [], learn: {} };
+let currentChapter = null;
+let qIndex = 0;
+let learnTimer = null;
+let activeSim = null;
+
+function loadData() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && raw.records) data = { records: raw.records, wrongs: raw.wrongs || [], learn: raw.learn || {} };
+  } catch (e) {}
+  // 题库更新后，旧记录里可能残留已不存在的题号，先清理，避免页面渲染报错
+  const before = data.wrongs.length;
+  data.wrongs = data.wrongs.filter(w => {
+    const c = chapters.find(x => x.id === w.chId);
+    return !!(c && c.questions[w.qi]);
+  });
+  if (data.wrongs.length !== before) saveData();
+}
+function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+loadData();
+
+/* =========================================================
+   登录
+========================================================= */
+function login() {
+  const u = document.getElementById("inpUser").value.trim();
+  const p = document.getElementById("inpPwd").value.trim();
+  const err = document.getElementById("loginErr");
+  err.classList.add("hidden");
+  const m = DEMO_USERS.find(x => x.username === u && x.password === p);
+  if (!m) { err.innerText = "用户名或密码错误"; err.classList.remove("hidden"); return; }
+  currentUser = { username: m.username, role: m.role };
+  const isAdmin = m.role === "admin";
+  document.getElementById("loginPanel").classList.add("hidden");
+  document.getElementById("mainPanel").classList.remove("hidden");
+  document.getElementById("userInfo").innerText = m.username + "（" + (isAdmin ? "管理员" : "学生") + "）";
+  document.getElementById("appTitle").innerText = isAdmin ? "高一物理 · 学情后台" : "高一物理";
+  // 管理员只看学情后台，学生看学习中心 + 错题本
+  document.getElementById("tab-admin").classList.toggle("hidden", !isAdmin);
+  document.getElementById("tab-study").classList.toggle("hidden", isAdmin);
+  document.getElementById("tab-wrong").classList.toggle("hidden", isAdmin);
+  // 管理员只有一个页面，页签栏没必要留着
+  document.getElementById("tabBar").classList.toggle("hidden", isAdmin);
+  if (isAdmin) {
+    switchTab("admin");
+  } else {
+    renderChapterList();
+    renderGlobalRes();
+    renderWrongList();
+    switchTab("study");
+  }
+}
+
+function logout() {
+  stopLearnTimer();
+  stopSim();
+  currentUser = null;
+  document.getElementById("loginPanel").classList.remove("hidden");
+  document.getElementById("mainPanel").classList.add("hidden");
+}
+
+/* =========================================================
+   页签切换
+========================================================= */
+function switchTab(tab) {
+  // 管理员身份只允许看学情后台，任何跳到学习中心 / 错题本的调用都被拦回后台
+  if (currentUser && currentUser.role === "admin" && tab !== "admin") tab = "admin";
+  ["study", "wrong", "admin"].forEach(t => {
+    document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+    const b = document.getElementById("tab-" + t);
+    b.classList.toggle("bg-blue-600", t === tab);
+    b.classList.toggle("text-white", t === tab);
+    b.classList.toggle("bg-white", t !== tab);
+  });
+  if (tab !== "study") stopSim();
+  if (tab === "admin") { renderAdmin(); renderLearnStat(); }
+  if (tab === "wrong") renderWrongList();
+}
+
+/* =========================================================
+   章节列表
+========================================================= */
+function renderGlobalRes() {
+  const w = document.getElementById("globalRes");
+  w.innerHTML = globalRes.map(r => `
+    <a href="${r.u}" target="_blank" rel="noopener noreferrer" class="block border rounded-xl p-3 active:bg-slate-50">
+      <div class="text-sm font-medium text-slate-800">${r.t}</div>
+      <div class="text-[11px] text-blue-600 mt-0.5">${r.s} ↗</div>
+      <div class="text-xs text-slate-500 mt-1">${r.d}</div>
+    </a>`).join("");
+}
+
+function renderChapterList() {
+  const wrap = document.getElementById("chapterList");
+  wrap.innerHTML = "";
+  wrap.innerHTML = suggestHtml();
+  chapters.forEach(ch => {
+    const rec = data.records[ch.id] || { total: 0, correct: 0 };
+    const rate = rec.total ? Math.round(rec.correct / rec.total * 100) : 0;
+    const lr = data.learn[ch.id] || { seconds: 0, done: false };
+    let tags = "";
+    if (lr.done) tags += `<span class="text-[11px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">已预习</span>`;
+    else if (lr.seconds > 0) tags += `<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">学习中</span>`;
+    if (rec.total) tags += `<span class="text-[11px] px-1.5 py-0.5 rounded ${rate >= 70 ? 'bg-green-100 text-green-700' : 'bg-rose-100 text-rose-700'} ml-1">正确率 ${rate}%</span>`;
+    if (!tags) tags = `<span class="text-[11px] text-slate-400">未开始</span>`;
+    wrap.innerHTML += `
+      <div onclick="openChapter('${ch.id}')" class="border border-slate-200 rounded-xl p-3 cursor-pointer active:bg-slate-50">
+        <div class="flex justify-between items-start gap-2">
+          <span class="font-medium text-sm">${ch.title}</span>
+          <span class="shrink-0">${tags}</span>
+        </div>
+        <div class="text-[11px] text-slate-500 mt-1">${ch.sub}</div>
+        <div class="text-[11px] text-slate-400 mt-1">📘 ${ch.lessons.length} 个知识卡 · 🎬 1 个动画 · ▶️ ${ch.videos.length} 个视频 · ✏️ ${ch.questions.length} 道精选题</div>
+      </div>`;
+  });
+}
+
+/* ---------- 学习建议（基于错题与预习情况） ---------- */
+function suggestHtml() {
+  const wrongByCh = {};
+  data.wrongs.filter(w => !w.mastered).forEach(w => { wrongByCh[w.chId] = (wrongByCh[w.chId] || 0) + w.count; });
+  const weakId = Object.keys(wrongByCh).sort((a, b) => wrongByCh[b] - wrongByCh[a])[0];
+  const weak = chapters.find(c => c.id === weakId);
+  if (weak) {
+    return `<div class="suggest-card border-l-4 border-amber-400 bg-amber-50 rounded-r-xl p-3 mb-2">
+      <div class="text-sm font-medium text-amber-800">💡 今天先补这块</div>
+      <div class="text-xs text-amber-700 mt-1 leading-relaxed">错题最集中在「${weak.title}」（累计 ${wrongByCh[weakId]} 次）。建议顺序：先看讲解 → 拖动画自己试一遍 → 再做这节的题。</div>
+      <div class="text-[10px] text-amber-600/80 mt-1">依据：把未掌握错题按章节次数求和，取最大的那一章（纯规则统计，非模型推测）。</div>
+      <button onclick="openChapter('${weak.id}')" class="mt-2 text-xs bg-amber-600 text-white px-3 py-1 rounded-lg">去补这一章 →</button>
+    </div>`;
+  }
+  const nextCh = chapters.find(c => !(data.learn[c.id] && data.learn[c.id].done));
+  if (nextCh) {
+    return `<div class="suggest-card border-l-4 border-blue-400 bg-blue-50 rounded-r-xl p-3 mb-2">
+      <div class="text-sm font-medium text-blue-800">📌 预习从这里开始</div>
+      <div class="text-xs text-blue-700 mt-1 leading-relaxed">下一步建议学「${nextCh.title}」，这章你还没标完成预习。</div>
+    </div>`;
+  }
+  return "";
+}
+
+/* =========================================================
+   打开 / 关闭章节
+========================================================= */
+function openChapter(cid) {
+  currentChapter = chapters.find(c => c.id === cid);
+  document.getElementById("chapterListWrap").classList.add("hidden");
+  document.getElementById("chapterDetail").classList.remove("hidden");
+  document.getElementById("quizWrap").classList.add("hidden");
+
+  document.getElementById("dTitle").innerText = currentChapter.title;
+  document.getElementById("dSub").innerText = currentChapter.sub;
+  document.getElementById("dSimTip").innerText = currentChapter.simTip;
+
+  document.getElementById("dLessons").innerHTML = currentChapter.lessons.map((l, i) => `
+    <div class="border-l-4 ${l.h.startsWith('⚠️') ? 'border-rose-400 bg-rose-50' : 'border-blue-400 bg-slate-50'} rounded-r-lg p-3">
+      <div class="font-medium text-sm mb-1">${i + 1}. ${l.h}</div>
+      <div class="text-sm text-slate-600 leading-relaxed">${l.p}</div>
+    </div>`).join("");
+
+  document.getElementById("dVideos").innerHTML = currentChapter.videos.map(v => `
+    <a href="${v.u}" target="_blank" rel="noopener noreferrer" class="block border rounded-xl p-3 active:bg-slate-50">
+      <div class="text-sm font-medium">${v.t}</div>
+      <div class="text-[11px] text-blue-600 mt-0.5">${v.s} ↗</div>
+      <div class="text-xs text-slate-500 mt-1">${v.d}</div>
+    </a>`).join("");
+
+  const lr = data.learn[cid] || { seconds: 0, done: false };
+  document.getElementById("doneChk").checked = !!lr.done;
+
+  mountSim(currentChapter.sim);
+  startLearnTimer(cid);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToList() {
+  stopLearnTimer();
+  stopSim();
+  document.getElementById("chapterDetail").classList.add("hidden");
+  document.getElementById("quizWrap").classList.add("hidden");
+  document.getElementById("chapterListWrap").classList.remove("hidden");
+  renderChapterList();
+}
+
+function openAnim() {
+  document.getElementById("simCanvas").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* ---------- 学习计时 ---------- */
+function startLearnTimer(cid) {
+  stopLearnTimer();
+  learnTimer = setInterval(() => {
+    if (!data.learn[cid]) data.learn[cid] = { seconds: 0, done: false };
+    data.learn[cid].seconds += 1;
+    if (data.learn[cid].seconds % 10 === 0) saveData();
+  }, 1000);
+}
+function stopLearnTimer() {
+  if (learnTimer) { clearInterval(learnTimer); learnTimer = null; saveData(); }
+}
+function toggleDone() {
+  if (!currentChapter) return;
+  if (!data.learn[currentChapter.id]) data.learn[currentChapter.id] = { seconds: 0, done: false };
+  data.learn[currentChapter.id].done = document.getElementById("doneChk").checked;
+  saveData();
+}
+
+/* =========================================================
+   练习
+========================================================= */
+function startQuiz() {
+  qIndex = 0;
+  document.getElementById("quizWrap").classList.remove("hidden");
+  renderQuiz();
+  document.getElementById("quizWrap").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+function closeQuiz() {
+  document.getElementById("quizWrap").classList.add("hidden");
+  renderChapterList();
+}
+
+function renderQuiz() {
+  const q = currentChapter.questions[qIndex];
+  const box = document.getElementById("quizBox");
+  box.innerHTML = `
+    <div class="text-xs text-slate-400 mb-1">第 ${qIndex + 1} / ${currentChapter.questions.length} 题</div>
+    <p class="font-medium mb-3 text-sm">${qbody(q)}</p>
+    <div class="options space-y-2 mb-3">
+      ${q.options.map((o, i) => `<div onclick="answer(${i})" class="border rounded-lg p-2.5 text-sm cursor-pointer active:bg-slate-100">${String.fromCharCode(65 + i)}. ${o}</div>`).join("")}
+    </div>
+    <div id="ansTip" class="hidden"></div>`;
+}
+
+/* ---------- 讲解卡片的公共片段 ---------- */
+function stepsHtml(m) {
+  if (!m || !m.steps || !m.steps.length) return "";
+  return `<div class="mt-2">
+    <div class="text-xs font-semibold text-slate-700 mb-1">🧭 一步一步怎么想</div>
+    <ol class="text-sm text-slate-700 leading-relaxed space-y-1 pl-1">
+      ${m.steps.map((s, i) => `<li class="flex gap-1.5"><span class="text-blue-600 shrink-0">${i + 1}.</span><span>${s.replace(/^第[一二三四五六七八九十]+步\s*/, "")}</span></li>`).join("")}
+    </ol>
+  </div>`;
+}
+
+function trapsHtml(m) {
+  if (!m || !m.traps || !m.traps.length) return "";
+  return `<div class="mt-2">
+    <div class="text-xs font-semibold text-rose-700 mb-1">⚠️ 最容易错在哪</div>
+    <ul class="text-sm text-slate-700 leading-relaxed space-y-1 pl-1">
+      ${m.traps.map(t => `<li class="flex gap-1.5"><span class="text-rose-500 shrink-0">·</span><span>${t}</span></li>`).join("")}
+    </ul>
+  </div>`;
+}
+
+function answer(i) {
+  const q = currentChapter.questions[qIndex];
+  const ok = i === q.ans;
+  const tip = document.getElementById("ansTip");
+
+  if (!data.records[currentChapter.id]) data.records[currentChapter.id] = { total: 0, correct: 0 };
+  data.records[currentChapter.id].total += 1;
+  if (ok) data.records[currentChapter.id].correct += 1;
+
+  if (!ok) {
+    const ex = data.wrongs.find(w => w.chId === currentChapter.id && w.qi === qIndex);
+    if (ex) { ex.count += 1; ex.mastered = false; }
+    else data.wrongs.push({ chId: currentChapter.id, qi: qIndex, count: 1, mastered: false });
+  }
+  saveData();
+
+  const m = qm(currentChapter.id, qIndex);
+  const chips = m.kp.map(k => `<span class="text-[11px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">${k}</span>`).join("");
+
+  tip.className = "space-y-2";
+  tip.innerHTML = `${ok
+      ? `<div class="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">✅ 回答正确，这题的知识点你已经抓住了</div>`
+      : `<div class="bg-rose-50 border border-rose-200 rounded-lg p-3 text-sm text-rose-800">❌ 回答错误，正确答案是 ${String.fromCharCode(65 + q.ans)}，先看下面的讲法</div>`}
+    <div class="bg-white border border-slate-200 rounded-lg p-3">
+      <div class="text-[11px] text-slate-400 mb-1">📚 ${m.unit}</div>
+      ${m.src ? `<div class="text-[11px] text-slate-400 mb-1.5">📌 出处：${m.src}</div>` : ""}
+      <div class="flex flex-wrap gap-1 mb-2.5">${chips}</div>
+      ${stepsHtml(m)}
+      ${trapsHtml(m)}
+      <div class="text-sm text-slate-700 leading-relaxed mt-2.5"><b class="text-blue-600">大白话讲一遍：</b>${m.simple}</div>
+      <div class="text-sm text-slate-600 leading-relaxed mt-2"><b>严谨表述：</b>${q.explain}</div>
+      ${m.oneLine ? `<div class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2.5"><b>一句话记住：</b>${m.oneLine}</div>` : ""}
+      ${ok ? "" : `<button onclick="gotoWrong('${currentChapter.id}',${qIndex})" class="mt-3 w-full text-xs bg-rose-600 text-white py-2 rounded-lg">去错题本 · 做变式题确认掌握 →</button>`}
+    </div>`;
+
+  document.querySelectorAll(".options > div").forEach(el => el.style.pointerEvents = "none");
+
+  const nextBtn = document.createElement("button");
+  nextBtn.className = "mt-3 w-full bg-blue-600 text-white py-2 rounded-lg text-sm";
+  nextBtn.innerText = qIndex + 1 < currentChapter.questions.length ? "下一题" : "完成本节练习";
+  nextBtn.onclick = nextQuestion;
+  tip.appendChild(nextBtn);
+}
+
+function nextQuestion() {
+  qIndex++;
+  if (qIndex >= currentChapter.questions.length) {
+    alert("✅ 本节练习完成！");
+    closeQuiz();
+    renderChapterList();
+    renderWrongList();
+    return;
+  }
+  renderQuiz();
+}
+
+/* =========================================================
+   错题本
+========================================================= */
+let wrongFilter = "unmastered";
+let wrongOpen = new Set();
+
+function setWrongFilter(f) {
+  wrongFilter = f;
+  renderWrongList();
+}
+
+function toggleWrongDetail(chId, qi) {
+  const key = chId + ":" + qi;
+  const box = document.getElementById("wd-" + chId + "-" + qi);
+  const btn = document.getElementById("wdb-" + chId + "-" + qi);
+  if (!box) return;
+  const willOpen = box.classList.contains("hidden");
+  box.classList.toggle("hidden", !willOpen);
+  if (btn) btn.innerText = willOpen ? "收起讲解 ▴" : "展开讲解 ▾";
+  if (willOpen) wrongOpen.add(key); else wrongOpen.delete(key);
+}
+
+function renderWrongList() {
+  const w = document.getElementById("wrongList");
+  const sum = document.getElementById("wrongSummary");
+  if (!data.wrongs.length) {
+    if (sum) sum.innerHTML = "";
+    w.innerHTML = "<div class='text-sm text-slate-400'>还没有错题，去学习中心做几道题吧。</div>";
+    return;
+  }
+  const unmastered = data.wrongs.filter(x => !x.mastered).length;
+  const passes = data.wrongs.reduce((s, x) => s + (x.vtPass || 0), 0);
+  if (sum) {
+    const chip = (key, label, n, on) => `<button onclick="setWrongFilter('${key}')" class="px-3 py-1.5 rounded-lg text-xs ${on ? 'bg-slate-800 text-white' : 'bg-slate-100 text-slate-600'}">${label} ${n}</button>`;
+    sum.innerHTML = `<div class="grid grid-cols-3 gap-2 text-center">
+      <div class="bg-amber-50 rounded-lg py-2"><div class="text-lg font-bold text-amber-600">${unmastered}</div><div class="text-[11px] text-slate-500">待巩固</div></div>
+      <div class="bg-green-50 rounded-lg py-2"><div class="text-lg font-bold text-green-600">${data.wrongs.length - unmastered}</div><div class="text-[11px] text-slate-500">已掌握</div></div>
+      <div class="bg-blue-50 rounded-lg py-2"><div class="text-lg font-bold text-blue-600">${passes}</div><div class="text-[11px] text-slate-500">变式通过次数</div></div>
+    </div>
+    <div class="flex gap-2 mt-2 flex-wrap">
+      ${chip("unmastered", "待巩固", unmastered, wrongFilter === "unmastered")}
+      ${chip("mastered", "已掌握", data.wrongs.length - unmastered, wrongFilter === "mastered")}
+      ${chip("all", "全部", data.wrongs.length, wrongFilter === "all")}
+    </div>`;
+  }
+
+  const sorted = data.wrongs.slice().sort((a, b) => (a.mastered ? 1 : 0) - (b.mastered ? 1 : 0) || b.count - a.count);
+  const shown = sorted.filter(x => wrongFilter === "all" ? true : (wrongFilter === "mastered" ? !!x.mastered : !x.mastered));
+  if (!shown.length) {
+    w.innerHTML = wrongFilter === "unmastered"
+      ? "<div class='text-sm text-slate-400'>待巩固的错题已经清空啦 🎉 可以切到「已掌握」看看做过的题。</div>"
+      : "<div class='text-sm text-slate-400'>这一类暂时没有错题。</div>";
+    return;
+  }
+
+  w.innerHTML = shown.map(x => {
+    const ch = chapters.find(c => c.id === x.chId);
+    const q = ch.questions[x.qi];
+    const m = qm(x.chId, x.qi);
+    const key = x.chId + ":" + x.qi;
+    const open = wrongOpen.has(key);
+    const chips = m.kp.map(k => `<span class="text-[11px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">${k}</span>`).join("");
+    const vtInfo = x.vtPass ? `<span class="text-[11px] text-green-700">变式通过 ${x.vtPass} 次${x.vtAt ? " · " + x.vtAt : ""}</span>` : "";
+    return `<div id="wc-${x.chId}-${x.qi}" class="border ${x.mastered ? 'border-green-200 bg-green-50' : 'border-rose-100 bg-rose-50'} rounded-xl p-3">
+      <div class="flex justify-between items-start gap-2">
+        <div class="text-[11px] ${x.mastered ? 'text-green-700' : 'text-rose-600'}">${ch.title} · 错 ${x.count} 次</div>
+        ${x.mastered
+          ? '<span class="text-[11px] px-1.5 py-0.5 rounded bg-green-600 text-white shrink-0">已掌握 ✓</span>'
+          : '<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-500 text-white shrink-0">待巩固</span>'}
+      </div>
+      <div class="text-sm font-medium mt-1">${qbody(q)}</div>
+      <div class="flex flex-wrap gap-1 my-2">${chips}</div>
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <button id="wdb-${x.chId}-${x.qi}" onclick="toggleWrongDetail('${x.chId}',${x.qi})" class="text-[11px] text-blue-600 bg-blue-50 border border-blue-100 rounded px-2 py-1">${open ? "收起讲解 ▴" : "展开讲解 ▾"}</button>
+        ${vtInfo}
+      </div>
+      <div id="wd-${x.chId}-${x.qi}" class="${open ? "" : "hidden"} mt-2 border-t border-dashed border-slate-300 pt-2">
+        <div class="text-[11px] text-slate-400 mb-1">📚 ${m.unit}</div>
+        ${m.src ? `<div class="text-[11px] text-slate-400 mb-1">📌 ${m.src}</div>` : ""}
+        ${m.oneLine ? `<div class="text-xs text-amber-800 bg-amber-50 rounded p-1.5 mb-1"><b>一句话记住：</b>${m.oneLine}</div>` : ""}
+        <div class="text-xs text-slate-700 leading-relaxed"><b class="text-blue-600">大白话：</b>${m.simple}</div>
+        ${stepsHtml(m)}
+        ${trapsHtml(m)}
+        <div class="text-xs text-slate-500 mt-2">正确答案：${q.options[q.ans]}</div>
+      </div>
+      <div class="flex gap-2 mt-2">
+        <button onclick="startVTrain('${x.chId}',${x.qi})" class="flex-1 text-xs bg-blue-600 text-white py-2 rounded-lg">变式训练 · 确认掌握</button>
+        <button onclick="redo('${x.chId}',${x.qi})" class="px-3 text-xs bg-slate-100 py-2 rounded-lg">重做原题</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ---------- 变式训练 ---------- */
+let vt = null;
+
+function startVTrain(chId, qi) {
+  const m = qm(chId, qi);
+  if (!m.variants || !m.variants.length) { alert("这题暂时没有变式题"); return; }
+  vt = { chId: chId, qi: qi, i: 0 };
+  switchTab("wrong");
+  document.getElementById("vTrain").classList.remove("hidden");
+  renderVTrain();
+  document.getElementById("vTrain").scrollIntoView({ block: "start" });
+}
+
+function closeVTrain() {
+  document.getElementById("vTrain").classList.add("hidden");
+  vt = null;
+}
+
+function renderVTrain() {
+  const m = qm(vt.chId, vt.qi);
+  const ch = chapters.find(c => c.id === vt.chId);
+  const q = m.variants[vt.i];
+  document.getElementById("vtTitle").innerText = "变式训练 · 第 " + (vt.i + 1) + "/" + m.variants.length + " 题（" + ch.title + "）";
+  document.getElementById("vtBody").innerHTML = `
+    <div class="text-[11px] text-slate-400 mb-2">${m.unit}<br>涉及知识点：${m.kp.join("、")}</div>
+    <p class="font-medium text-sm mb-2">${qbody(q)}</p>
+    <div class="space-y-2" id="vtOpts">
+      ${q.options.map((o, i) => `<div onclick="vtAnswer(${i})" class="border rounded-lg p-2.5 text-sm cursor-pointer active:bg-slate-100">${String.fromCharCode(65 + i)}. ${o}</div>`).join("")}
+    </div>
+    <div id="vtTip" class="hidden"></div>`;
+}
+
+function vtAnswer(i) {
+  const m = qm(vt.chId, vt.qi);
+  const q = m.variants[vt.i];
+  const right = i === q.ans;
+  const tip = document.getElementById("vtTip");
+  tip.className = "mt-3 space-y-2";
+  document.querySelectorAll("#vtOpts > div").forEach(el => el.style.pointerEvents = "none");
+
+  if (!right) {
+    tip.innerHTML = `<div class="bg-rose-50 border border-rose-200 rounded-lg p-2.5 text-sm text-rose-800">❌ 还不对，先看下面的讲法，再自己重做一遍</div>
+      <div class="bg-white border rounded-lg p-3 text-xs leading-relaxed">${stepsHtml(q)}${trapsHtml(q)}<span class="block mt-2"><b class="text-blue-600">大白话：</b>${q.simple}</span><span class="block mt-1"><b>严谨：</b>${q.explain}</span>${m.oneLine ? `<span class="block mt-1 text-amber-800"><b>一句话记住：</b>${m.oneLine}</span>` : ""}</div>
+      <button onclick="renderVTrain()" class="w-full text-xs bg-blue-600 text-white py-2 rounded-lg">再试一次</button>`;
+  } else {
+    tip.innerHTML = `<div class="bg-green-50 border border-green-200 rounded-lg p-2.5 text-sm text-green-800">✅ 这题答对了</div>
+      <div class="bg-white border rounded-lg p-3 text-xs leading-relaxed"><b class="text-blue-600">大白话：</b>${q.simple}</div>
+      <button onclick="vtNext()" class="w-full text-xs bg-blue-600 text-white py-2 rounded-lg">${vt.i + 1 < m.variants.length ? "下一道变式题 →" : "完成训练"}</button>`;
+  }
+}
+
+function vtNext() {
+  const m = qm(vt.chId, vt.qi);
+  if (vt.i + 1 < m.variants.length) { vt.i++; renderVTrain(); return; }
+  const item = data.wrongs.find(w => w.chId === vt.chId && w.qi === vt.qi);
+  if (item) {
+    item.mastered = true;
+    item.vtPass = (item.vtPass || 0) + 1;
+    item.vtAt = new Date().toLocaleDateString("zh-CN", { month: "2-digit", day: "2-digit" });
+  }
+  saveData();
+  document.getElementById("vtTitle").innerText = "变式训练完成 ✓";
+  document.getElementById("vtBody").innerHTML = `
+    <div class="bg-green-50 border border-green-200 rounded-xl p-4 text-sm text-green-800 leading-relaxed">
+      🎉 变式题全部做对，说明这题的知识点真的掌握了。<br>
+      <span class="text-xs text-green-700">已标记为「已掌握」，学情后台同步更新。</span>
+    </div>
+    <button onclick="closeVTrain();renderWrongList()" class="mt-3 w-full bg-blue-600 text-white py-2 rounded-lg text-sm">返回错题本</button>`;
+  renderWrongList();
+}
+
+function gotoWrong(chId, qi) {
+  switchTab("wrong");
+  renderWrongList();
+  const el = document.getElementById("wrong-" + chId + "-" + qi);
+  if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+/* =========================================================
+   打印练习卷
+========================================================= */
+let withAnswers = false;   /* 默认不带答案，必须手动勾选 */
+
+function sheetBlock(no, tag, q) {
+  return `<div style="margin-bottom:14px;page-break-inside:avoid">
+    <div style="font-size:11px;color:#64748b">${no}. ${tag}</div>
+    <div style="margin-top:3px;font-size:13px;line-height:1.65">${qbody(q)}</div>
+    <div style="margin-top:4px;display:flex;flex-wrap:wrap;font-size:12px;line-height:1.9">
+      ${q.options.map((o, i) => `<div style="width:50%;padding-right:8px">${"ABCD"[i]}. ${o}</div>`).join("")}
+    </div>
+    <div style="margin-top:4px;font-size:11px;color:#94a3b8">我的答案：＿＿＿＿</div>
+  </div>`;
+}
+
+function buildSheet() {
+  if (!data.wrongs.length) { alert("错题本还是空的，先做几道题再来导出。"); return; }
+  const items = data.wrongs.slice().sort((a, b) => (a.mastered ? 1 : 0) - (b.mastered ? 1 : 0) || b.count - a.count);
+  const unmastered = data.wrongs.filter(x => !x.mastered).length;
+  const dateStr = new Date().toLocaleDateString("zh-CN");
+
+  let p1 = "", p2 = "", ans = "", vCount = 0;
+  items.forEach((x, idx) => {
+    const ch = chapters.find(c => c.id === x.chId);
+    const q = ch.questions[x.qi];
+    const m = qm(x.chId, x.qi);
+    p1 += sheetBlock(idx + 1, ch.title + (x.mastered ? "（已掌握，复测）" : ""), q);
+    ans += `<div style="margin-bottom:7px;font-size:12px;line-height:1.75"><b>${idx + 1}.</b> 答案 <b style="color:#dc2626">${"ABCD"[q.ans]}</b>　${m.simple}</div>`;
+    (m.variants || []).forEach((v, k) => {
+      vCount++;
+      p2 += sheetBlock(`${idx + 1}-${k + 1}`, `变式 · 对应第 ${idx + 1} 题（${m.kp[0] || ""}）`, v);
+      ans += `<div style="margin-bottom:7px;font-size:12px;line-height:1.75"><b>${idx + 1}-${k + 1}.</b> 答案 <b style="color:#dc2626">${"ABCD"[v.ans]}</b>　${v.simple}</div>`;
+    });
+  });
+
+  /* 答案区：默认不生成。勾选后才追加，且前面有一整页过渡警示 */
+  let ansPart = "";
+  if (withAnswers) {
+    ansPart = `
+    <div class="answer-warn">
+      <div class="aw-badge">答 案 区</div>
+      <div class="aw-t">⚠️ 下面是参考答案，做完再看哦</div>
+      <div class="aw-s">
+        请先确认：题目已经全部做完、并且自己检查过一遍。<br>
+        提前翻答案，这道错题就等于白做了 —— 看着答案觉得“我会”，考试时还是不会。<br>
+        <b>先把自己选的答案写下来，再对着这一页核对。</b>
+      </div>
+    </div>
+    <div class="sheet-h">三、参考答案与讲解（做完自己核对，错题回错题本再练变式）</div>
+    ${ans}
+    <div style="margin-top:16px;font-size:11px;color:#94a3b8;line-height:1.7">
+      做完后请把答案核对一遍；哪道又错了，回到错题本点「变式训练」，或在学习中心重看该章讲解和动画。
+    </div>`;
+  }
+
+  document.getElementById("printSheet").innerHTML = `
+    <div class="sheet-title">高一物理 · 错题与变式巩固练习</div>
+    <div class="sheet-sub">姓名：____________　　日期：${dateStr}　　共 ${items.length} 道错题 · ${vCount} 道变式（待巩固 ${unmastered} 道）</div>
+    <div class="sheet-h">一、错题重做（先把做错的题重新做一遍，不要看解析）</div>
+    ${p1}
+    <div class="sheet-h">二、变式巩固（同一个知识点，换个问法再考一次）</div>
+    ${p2}
+    ${ansPart}
+    ${withAnswers ? "" : `<div style="margin-top:14px;font-size:11px;color:#94a3b8;line-height:1.7">本卷不含参考答案。需要核对时，在错题本页重新打开打印预览，勾选「附上参考答案」即可带答案打印。</div>`}`;
+  const chk = document.getElementById("chkAns");
+  if (chk) chk.checked = withAnswers;
+  document.getElementById("printMask").classList.remove("hidden");
+  document.getElementById("printMask").scrollTop = 0;
+  window.scrollTo(0, 0);
+}
+
+/* 勾选框切换：只重新渲染，保持当前滚动位置，不打断阅读 */
+function toggleAnswers(on) {
+  withAnswers = !!on;
+  const mask = document.getElementById("printMask");
+  const y = mask.scrollTop;
+  buildSheet();
+  mask.scrollTop = y;
+}
+
+function closePrint() {
+  document.getElementById("printMask").classList.add("hidden");
+  /* 关闭即复位：下次打开回到「不含答案」的默认状态 */
+  withAnswers = false;
+  const chk = document.getElementById("chkAns");
+  if (chk) chk.checked = false;
+}
+
+/* ---------- 重做原题：独立弹窗，只放这一道题 ---------- */
+let redoState = null;
+
+function redo(chId, qi) {
+  redoState = { chId: chId, qi: qi };
+  closeVTrain();
+  document.getElementById("redoSub").innerText = "";
+  document.getElementById("redoBox").innerHTML = "";
+  const mask = document.getElementById("redoMask");
+  mask.classList.remove("hidden");
+  mask.scrollTop = 0;
+  renderRedo();
+}
+
+function closeRedo() {
+  document.getElementById("redoMask").classList.add("hidden");
+  redoState = null;
+  renderWrongList();
+}
+
+function renderRedo() {
+  const st = redoState;
+  if (!st) return;
+  const ch = chapters.find(c => c.id === st.chId);
+  const q = ch.questions[st.qi];
+  const m = qm(st.chId, st.qi);
+  document.getElementById("redoSub").innerText = ch.title + " · 第 " + (st.qi + 1) + " 题 · " + m.kp.join("、");
+  document.getElementById("redoBox").innerHTML = `
+    <div class="text-sm font-medium leading-relaxed mb-3">${qbody(q)}</div>
+    <div class="options space-y-2">
+      ${q.options.map((o, i) => `<div onclick="redoAnswer(${i})" class="border rounded-lg p-2.5 text-sm cursor-pointer active:bg-slate-100">${String.fromCharCode(65 + i)}. ${o}</div>`).join("")}
+    </div>
+    <div class="text-[11px] text-slate-400 mt-3">选完立刻判对错，解析在下面；做对之后还要把两道变式题做完才算真掌握。</div>
+    <div id="redoResult"></div>`;
+}
+
+function redoAnswer(i) {
+  const st = redoState;
+  if (!st) return;
+  const ch = chapters.find(c => c.id === st.chId);
+  const q = ch.questions[st.qi];
+  const m = qm(st.chId, st.qi);
+  const ok = i === q.ans;
+
+  if (!data.records[st.chId]) data.records[st.chId] = { total: 0, correct: 0 };
+  data.records[st.chId].total += 1;
+  if (ok) data.records[st.chId].correct += 1;
+  if (!ok) {
+    const ex = data.wrongs.find(x => x.chId === st.chId && x.qi === st.qi);
+    if (ex) { ex.count += 1; ex.mastered = false; }
+    else data.wrongs.push({ chId: st.chId, qi: st.qi, count: 1, mastered: false });
+  }
+  saveData();
+
+  document.querySelectorAll("#redoBox .options > div").forEach((el, idx) => {
+    el.style.pointerEvents = "none";
+    if (idx === q.ans) el.classList.add("bg-green-50", "border-green-300");
+  });
+
+  const chips = m.kp.map(k => `<span class="text-[11px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">${k}</span>`).join("");
+  const res = document.getElementById("redoResult");
+  res.innerHTML = `
+    ${ok
+      ? `<div class="mt-3 bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">✅ 这次做对了，说明你把这题的思路捡回来了。</div>`
+      : `<div class="mt-3 bg-rose-50 border border-rose-200 rounded-lg p-3 text-sm text-rose-800">❌ 还是不对。正确答案是 ${String.fromCharCode(65 + q.ans)}，${q.options[q.ans]}。先把下面这段看懂，再去做变式。</div>`}
+    <div class="bg-white border border-slate-200 rounded-lg p-3 mt-2">
+      <div class="text-[11px] text-slate-400 mb-1">📚 ${m.unit}</div>
+      ${m.src ? `<div class="text-[11px] text-slate-400 mb-1.5">📌 出处：${m.src}</div>` : ""}
+      <div class="flex flex-wrap gap-1 mb-2">${chips}</div>
+      ${ok ? "" : stepsHtml(m) + trapsHtml(m)}
+      <div class="text-sm text-slate-700 leading-relaxed mt-2"><b class="text-blue-600">大白话讲一遍：</b>${m.simple}</div>
+      ${ok ? "" : `<div class="text-sm text-slate-600 leading-relaxed mt-1.5"><b>严谨表述：</b>${q.explain}</div>`}
+      ${m.oneLine ? `<div class="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-2"><b>一句话记住：</b>${m.oneLine}</div>` : ""}
+    </div>
+    <div class="flex gap-2 mt-3">
+      <button onclick="redoToVariant()" class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg text-sm">${ok ? "去做变式 · 两题全对才算掌握" : "看懂了 · 去做变式巩固"}</button>
+      <button onclick="renderRedo()" class="px-3 bg-slate-100 rounded-lg text-sm">再重做一次</button>
+    </div>
+    <button onclick="closeRedo()" class="mt-2 w-full text-slate-400 text-xs py-1">关闭，回到错题本</button>`;
+  res.scrollIntoView({ block: "nearest" });
+}
+
+function redoToVariant() {
+  const st = redoState;
+  if (!st) return;
+  const chId = st.chId, qi = st.qi;
+  closeRedo();
+  switchTab("wrong");
+  startVTrain(chId, qi);
+}
+
+/* =========================================================
+   学情后台
+========================================================= */
+function renderAdmin() {
+  let total = 0, correct = 0;
+  Object.values(data.records).forEach(r => { total += r.total; correct += r.correct; });
+  document.getElementById("sTotal").innerText = total;
+  document.getElementById("sRate").innerText = (total ? Math.round(correct / total * 100) : 0) + "%";
+  document.getElementById("sWrong").innerText = data.wrongs.length;
+
+  let weak = "-", min = 100;
+  Object.entries(data.records).forEach(([cid, r]) => {
+    if (r.total >= 2) {
+      const rt = r.correct / r.total * 100;
+      if (rt < min) { min = rt; const c = chapters.find(x => x.id === cid); weak = c ? c.title.replace(/第.章\s*/, "") : "-"; }
+    }
+  });
+  document.getElementById("sWeak").innerText = weak;
+
+  let secs = 0;
+  Object.values(data.learn).forEach(l => secs += l.seconds || 0);
+  document.getElementById("sTime").innerText = secs >= 60 ? Math.round(secs / 60) + " 分钟" : secs + " 秒";
+
+  const mastered = data.wrongs.filter(w => w.mastered).length;
+  document.getElementById("sMastered").innerText = mastered + " / " + data.wrongs.length + " 题";
+
+  document.getElementById("chapterStat").innerHTML = chapters.map(ch => {
+    const r = data.records[ch.id] || { total: 0, correct: 0 };
+    const rt = r.total ? Math.round(r.correct / r.total * 100) : 0;
+    const color = rt >= 70 ? "bg-green-500" : rt >= 40 ? "bg-amber-500" : "bg-rose-500";
+    return `<div>
+      <div class="flex justify-between text-xs mb-1"><span>${ch.title}</span><span>${rt}%（${r.correct}/${r.total}）</span></div>
+      <div class="w-full bg-slate-100 rounded-full h-2"><div class="${color} h-2 rounded-full" style="width:${rt}%"></div></div>
+    </div>`;
+  }).join("");
+
+  const aw = document.getElementById("adminWrongList");
+  if (!data.wrongs.length) { aw.innerHTML = "<div class='text-sm text-slate-400'>暂无错题记录</div>"; return; }
+  aw.innerHTML = data.wrongs.slice().sort((a, b) => b.count - a.count).map(x => {
+    const ch = chapters.find(c => c.id === x.chId);
+    const q = ch.questions[x.qi];
+    return `<div class="border border-rose-100 bg-rose-50 rounded-xl p-3">
+      <div class="text-[11px] text-rose-600">${ch.title}｜错 ${x.count} 次</div>
+      <div class="text-sm mt-1 font-medium">${qbody(q)}</div>
+      <div class="text-xs text-slate-600 mt-1">正确：${q.options[q.ans]}｜解析：${q.explain}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderLearnStat() {
+  const w = document.getElementById("learnStat");
+  w.innerHTML = chapters.map(ch => {
+    const l = data.learn[ch.id] || { seconds: 0, done: false };
+    const m = l.seconds >= 60 ? (l.seconds / 60).toFixed(1) + " 分钟" : l.seconds + " 秒";
+    const badge = l.done
+      ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">预习完成</span>`
+      : (l.seconds > 30 ? `<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">学习中</span>` : `<span class="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">未开始</span>`);
+    return `<div class="flex justify-between items-center border rounded-lg px-3 py-2">
+      <span class="text-sm">${ch.title}</span>
+      <span class="flex items-center gap-2"><span class="text-xs text-slate-500">${m}</span>${badge}</span>
+    </div>`;
+  }).join("");
+}
+
+/* =========================================================
+   动画引擎
+========================================================= */
+function prep(canvas, W, H) {
+  const dpr = window.devicePixelRatio || 1;
+  // 平板/宽屏上等比放大画布，避免动画在大屏里显得又小又糊
+  const hostW = (canvas.parentElement ? canvas.parentElement.clientWidth : W) - 34;
+  const scale = Math.min(1.5, Math.max(1, hostW / W));
+  canvas.width = W * dpr * scale;
+  canvas.height = H * dpr * scale;
+  canvas.style.width = "100%";
+  canvas.style.maxWidth = Math.round(W * scale) + "px";
+  canvas.style.height = "auto";
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr * scale, 0, 0, dpr * scale, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  return ctx;
+}
+
+function stopSim() {
+  if (activeSim && activeSim.stop) activeSim.stop();
+  activeSim = null;
+}
+
+function mountSim(kind) {
+  stopSim();
+  const canvas = document.getElementById("simCanvas");
+  const ctrl = document.getElementById("simCtrl");
+  const readout = document.getElementById("simReadout");
+  ctrl.innerHTML = "";
+  readout.innerHTML = "";
+  if (kind === "displacement") activeSim = simDisplacement(canvas, ctrl, readout);
+  else if (kind === "vt") activeSim = simVT(canvas, ctrl, readout);
+  else if (kind === "vector") activeSim = simVector(canvas, ctrl, readout);
+  else if (kind === "newton") activeSim = simNewton(canvas, ctrl, readout);
+}
+
+/* ---------- 控件小工具 ---------- */
+function slider(ctrl, label, min, max, step, val, unit, onchange) {
+  const row = document.createElement("div");
+  row.className = "flex items-center gap-2";
+  row.innerHTML = `<span class="text-xs text-slate-500 w-20 shrink-0">${label}</span>
+    <input type="range" min="${min}" max="${max}" step="${step}" value="${val}" class="flex-1 accent-blue-600">
+    <span class="text-xs font-medium w-16 text-right shrink-0"></span>`;
+  const inp = row.querySelector("input");
+  const out = row.querySelector("span:last-child");
+  const upd = () => { out.innerText = inp.value + (unit || ""); onchange(parseFloat(inp.value)); };
+  inp.addEventListener("input", upd);
+  ctrl.appendChild(row);
+  upd();
+  return row;
+}
+function btnRow(ctrl, defs) {
+  const row = document.createElement("div");
+  row.className = "flex gap-2 pt-1";
+  defs.forEach(d => {
+    const b = document.createElement("button");
+    b.className = "px-3 py-1.5 rounded-lg text-sm " + (d.primary ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-700");
+    b.innerText = d.t;
+    b.onclick = d.fn;
+    row.appendChild(b);
+  });
+  ctrl.appendChild(row);
+  return row;
+}
+
+/* ---------- 动画1：位移与路程 ---------- */
+function simDisplacement(canvas, ctrl, readout) {
+  const W = 360, H = 200;
+  const A = { x: 40, y: 160 }, B = { x: W - 40, y: 160 };
+  const ABm = 20; // A到B 视为 20 m
+  let ctx = prep(canvas, W, H);
+  let mode = "curve", s = 0, playing = false, raf = null, last = 0;
+
+  function pt(u) {
+    if (mode === "line") return { x: A.x + (B.x - A.x) * u, y: A.y };
+    // 半圆绕行：直径 A→B，从上方绕过去，路程明显大于位移
+    const cx = (A.x + B.x) / 2, cy = A.y, r = (B.x - A.x) / 2;
+    const phi = Math.PI * (1 - u);
+    return { x: cx + r * Math.cos(phi), y: cy - r * Math.sin(phi) };
+  }
+  function pathLen(u) {
+    let L = 0, prev = pt(0);
+    for (let i = 1; i <= 200; i++) {
+      const p = pt(Math.min(u, i / 200));
+      L += Math.hypot(p.x - prev.x, p.y - prev.y);
+      prev = p;
+    }
+    return L;
+  }
+  const Lmax = pathLen(1);
+  const mPerPx = ABm / Math.hypot(B.x - A.x, B.y - A.y);
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // 地面参考线
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.beginPath(); ctx.moveTo(20, 175); ctx.lineTo(W - 20, 175); ctx.stroke();
+
+    // 完整路径（淡）
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 100; i++) { const p = pt(i / 100); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
+    ctx.stroke();
+
+    // 已走过路径（蓝）
+    ctx.strokeStyle = "#3b82f6";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    const steps = Math.max(1, Math.round(100 * s));
+    for (let i = 0; i <= steps; i++) { const p = pt(s * i / steps); i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y); }
+    ctx.stroke();
+
+    const cur = pt(s);
+    // 位移（虚线箭头 A -> cur）
+    ctx.save();
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = "#ef4444";
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(A.x, A.y); ctx.lineTo(cur.x, cur.y); ctx.stroke();
+    ctx.restore();
+    // 箭头
+    const ang = Math.atan2(cur.y - A.y, cur.x - A.x);
+    ctx.fillStyle = "#ef4444";
+    ctx.beginPath();
+    ctx.moveTo(cur.x, cur.y);
+    ctx.lineTo(cur.x - 8 * Math.cos(ang - 0.4), cur.y - 8 * Math.sin(ang - 0.4));
+    ctx.lineTo(cur.x - 8 * Math.cos(ang + 0.4), cur.y - 8 * Math.sin(ang + 0.4));
+    ctx.fill();
+
+    // 起点 / 小球
+    ctx.fillStyle = "#94a3b8";
+    ctx.beginPath(); ctx.arc(A.x, A.y, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#1d4ed8";
+    ctx.beginPath(); ctx.arc(cur.x, cur.y, 7, 0, 7); ctx.fill();
+
+    ctx.fillStyle = "#475569";
+    ctx.font = "12px system-ui";
+    ctx.fillText("A", A.x - 4, A.y + 20);
+    ctx.fillText("B", B.x - 4, B.y + 20);
+    if (s > 0.02) { ctx.fillStyle = "#ef4444"; ctx.fillText("位移", (A.x + cur.x) / 2 + 4, (A.y + cur.y) / 2 - 6); }
+
+    const disp = Math.hypot(cur.x - A.x, cur.y - A.y) * mPerPx;
+    const road = pathLen(s) * mPerPx;
+    readout.innerHTML = `<b>位移</b>：${disp.toFixed(1)} m　　<b>路程</b>：${road.toFixed(1)} m
+      <div class="text-xs text-slate-500 mt-1">${mode === "line" ? "直线运动：位移大小 = 路程，这就是“单方向直线运动特例”。" : "曲线运动：位移只从起点连到当前位置（红色虚线），路程沿轨迹累计，两者不相等。"}</div>`;
+  }
+
+  let t0 = 0, sBase = 0;
+  function loop(ts) {
+    if (!playing) return;
+    s = sBase + (ts - t0) / 3200;
+    if (s >= 1) { s = 1; playing = false; }
+    draw();
+    if (playing) raf = requestAnimationFrame(loop);
+  }
+
+  btnRow(ctrl, [
+    { t: "▶ 播放", primary: true, fn: () => { if (s >= 1) s = 0; sBase = s; t0 = performance.now(); playing = true; if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); } },
+    { t: "重置", fn: () => { playing = false; s = 0; draw(); } },
+    { t: "切换直线/曲线", fn: () => { mode = mode === "curve" ? "line" : "curve"; playing = false; s = 0; draw(); } }
+  ]);
+
+  draw();
+  return { stop() { playing = false; if (raf) cancelAnimationFrame(raf); } };
+}
+
+/* ---------- 动画2：匀变速 + v-t 图 ---------- */
+function simVT(canvas, ctrl, readout) {
+  const W = 520, H = 260;
+  let ctx = prep(canvas, W, H);
+  let v0 = 2, a = 1, t = 0, x = 0, metal = 0, playing = false, raf = null, last = 0;
+  const pts = [];
+  const XMAX = 60, TMAX = 10;
+  const trackX0 = 20, trackX1 = 240, trackY = 70;
+  const gx0 = 300, gx1 = 500, gy0 = 215, gy1 = 40;
+  const vMin = -6, vMax = 14;
+
+  const tx = tm => trackX0 + (tm / XMAX) * (trackX1 - trackX0);
+  const gxp = tm => gx0 + (tm / TMAX) * (gx1 - gx0);
+  const gyp = vv => gy0 - ((vv - vMin) / (vMax - vMin)) * (gy0 - gy1);
+
+  function reset() {
+    t = 0; x = 0; metal = 0; pts.length = 0; pts.push({ t: 0, v: v0 }); playing = false;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    // ---- 轨道 ----
+    ctx.fillStyle = "#eef2f7";
+    ctx.fillRect(trackX0 - 4, trackY + 14, trackX1 - trackX0 + 8, 8);
+    ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(trackX0, trackY + 22); ctx.lineTo(trackX1, trackY + 22); ctx.stroke();
+
+    const carX = tx(Math.max(0, Math.min(XMAX, x)));
+    ctx.fillStyle = "#3b82f6";
+    ctx.fillRect(carX - 10, trackY - 6, 20, 20);
+    ctx.fillStyle = "#1e40af";
+    ctx.beginPath(); ctx.arc(carX - 6, trackY + 16, 3.5, 0, 7); ctx.arc(carX + 6, trackY + 16, 3.5, 0, 7); ctx.fill();
+    ctx.fillStyle = "#475569"; ctx.font = "12px system-ui";
+    ctx.fillText("小车", trackX0, trackY - 16);
+    ctx.fillText(`x = ${x.toFixed(1)} m`, trackX0, trackY + 44);
+
+    // ---- v-t 图 ----
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.beginPath(); ctx.moveTo(gx0, gy1); ctx.lineTo(gx0, gy0); ctx.moveTo(gx0, gy0); ctx.lineTo(gx1, gy0); ctx.stroke();
+    ctx.fillStyle = "#94a3b8"; ctx.font = "11px system-ui";
+    for (let q = 0; q <= TMAX; q += 2) {
+      ctx.fillText(q + "s", gxp(q) - 6, gy0 + 14);
+      ctx.beginPath(); ctx.moveTo(gxp(q), gy0); ctx.lineTo(gxp(q), gy0 + 3); ctx.stroke();
+    }
+    for (let vv = -4; vv <= 12; vv += 4) {
+      ctx.fillText(vv, gx0 - 20, gyp(vv) + 4);
+      ctx.beginPath(); ctx.moveTo(gx0 - 3, gyp(vv)); ctx.lineTo(gx0, gyp(vv)); ctx.stroke();
+    }
+    ctx.fillStyle = "#64748b"; ctx.fillText("t", gx1 + 2, gy0 + 4); ctx.fillText("v", gx0 - 4, gy1 - 10);
+
+    // 面积（位移）
+    if (pts.length > 1) {
+      ctx.fillStyle = "rgba(59,130,246,0.18)";
+      ctx.beginPath();
+      ctx.moveTo(gxp(pts[0].t), gy0);
+      pts.forEach(p => ctx.lineTo(gxp(p.t), gyp(p.v)));
+      ctx.lineTo(gxp(pts[pts.length - 1].t), gy0);
+      ctx.closePath(); ctx.fill();
+
+      ctx.strokeStyle = "#2563eb"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      pts.forEach((p, i) => i ? ctx.lineTo(gxp(p.t), gyp(p.v)) : ctx.moveTo(gxp(p.t), gyp(p.v)));
+      ctx.stroke();
+    }
+
+    const v = v0 + a * t;
+    readout.innerHTML = `<span class="text-slate-500">t</span> <b>${t.toFixed(1)} s</b>　
+      <span class="text-slate-500">v</span> <b>${v.toFixed(1)} m/s</b>　
+      <span class="text-slate-500">x</span> <b>${x.toFixed(1)} m</b>　
+      <span class="text-slate-500">a</span> <b>${a.toFixed(1)} m/s²</b>
+      <div class="text-xs text-slate-500 mt-1">蓝色面积 = v-t 图线下面积 = 位移。斜率越陡代表加速度越大${a < 0 ? "（a<0，图线向下倾斜，是减速）" : ""}。</div>`;
+  }
+
+  let t0 = 0;
+  function loop(ts) {
+    if (!playing) return;
+    t = (ts - t0) / 1000;
+    const v = v0 + a * t;
+    x = Math.max(0, v0 * t + 0.5 * a * t * t);
+    if (t >= TMAX || x >= XMAX || v >= vMax - 1 || v <= vMin + 1) { playing = false; }
+    pts.length = 0;
+    const tt1 = Math.min(t, TMAX), n = 48;
+    for (let i = 0; i <= n; i++) {
+      const tt = tt1 * i / n;
+      pts.push({ t: tt, v: v0 + a * tt });
+    }
+    draw();
+    if (playing) raf = requestAnimationFrame(loop);
+  }
+
+  reset();
+  slider(ctrl, "初速度 v₀", 0, 10, 0.5, v0, " m/s", v => { v0 = v; reset(); draw(); });
+  slider(ctrl, "加速度 a", -3, 5, 0.5, a, " m/s²", v => { a = v; reset(); draw(); });
+  btnRow(ctrl, [
+    { t: "▶ 播放", primary: true, fn: () => { if (t >= TMAX || x >= XMAX) reset(); t0 = performance.now() - t * 1000; playing = true; if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); } },
+    { t: "暂停", fn: () => { playing = false; } },
+    { t: "重置", fn: () => { reset(); draw(); } }
+  ]);
+  draw();
+  return { stop() { playing = false; if (raf) cancelAnimationFrame(raf); } };
+}
+
+/* ---------- 动画3：力的合成 ---------- */
+function simVector(canvas, ctrl, readout) {
+  const W = 380, H = 300;
+  let ctx = prep(canvas, W, H);
+  const O = { x: 90, y: 240 }, scale = 22;
+  let F1 = 6, F2 = 6, th = 60;
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // 网格
+    ctx.strokeStyle = "#eef2f7";
+    for (let gx = O.x; gx < W; gx += scale) { ctx.beginPath(); ctx.moveTo(gx, 20); ctx.lineTo(gx, 270); ctx.stroke(); }
+    for (let gy = O.y; gy > 20; gy -= scale) { ctx.beginPath(); ctx.moveTo(40, gy); ctx.lineTo(W - 20, gy); ctx.stroke(); }
+    // 坐标轴
+    ctx.strokeStyle = "#cbd5e1";
+    ctx.beginPath(); ctx.moveTo(40, O.y); ctx.lineTo(W - 20, O.y); ctx.moveTo(O.x, 270); ctx.lineTo(O.x, 20); ctx.stroke();
+
+    const r = Math.PI / 180;
+    const p1 = { x: O.x + F1 * scale, y: O.y };
+    const p2 = { x: O.x + F2 * scale * Math.cos(th * r), y: O.y - F2 * scale * Math.sin(th * r) };
+    const pf = { x: O.x + (p1.x - O.x) + (p2.x - O.x), y: O.y + (p1.y - O.y) + (p2.y - O.y) };
+
+    function arrow(a, b, color, w, label) {
+      ctx.strokeStyle = color; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      const ang = Math.atan2(b.y - a.y, b.x - a.x);
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(b.x, b.y);
+      ctx.lineTo(b.x - 9 * Math.cos(ang - 0.42), b.y - 9 * Math.sin(ang - 0.42));
+      ctx.lineTo(b.x - 9 * Math.cos(ang + 0.42), b.y - 9 * Math.sin(ang + 0.42));
+      ctx.fill();
+      if (label) {
+        ctx.font = "12px system-ui"; ctx.fillStyle = color;
+        ctx.fillText(label, (a.x + b.x) / 2 + 5, (a.y + b.y) / 2 - 5);
+      }
+    }
+    // 平行四边形虚线
+    ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "#cbd5e1";
+    ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(pf.x, pf.y); ctx.moveTo(p2.x, p2.y); ctx.lineTo(pf.x, pf.y); ctx.stroke();
+    ctx.restore();
+
+    arrow(O, p1, "#2563eb", 2.5, "F₁=" + F1 + "N");
+    arrow(O, p2, "#0891b2", 2.5, "F₂=" + F2 + "N");
+    arrow(O, pf, "#ef4444", 3, "");
+    ctx.fillStyle = "#ef4444"; ctx.font = "bold 12px system-ui";
+    ctx.fillText("合力 F", pf.x + 6, pf.y + 4);
+
+    const Fm = Math.sqrt(F1 * F1 + F2 * F2 + 2 * F1 * F2 * Math.cos(th * r));
+    const angDeg = Math.atan2(p1.y + p2.y - 2 * O.y, p1.x + p2.x - 2 * O.x) * 180 / Math.PI;
+
+    ctx.fillStyle = "#94a3b8"; ctx.font = "11px system-ui";
+    ctx.fillText("夹角 θ = " + th + "°", 46, 30);
+
+    readout.innerHTML = `<b>合力 |F|</b> = ${Fm.toFixed(2)} N　　<b>方向</b> ≈ ${(-angDeg).toFixed(0)}°（与 F₁ 的夹角）
+      <div class="text-xs text-slate-500 mt-1">范围 |F₁−F₂| ≤ F ≤ F₁+F₂ = ${Math.abs(F1 - F2).toFixed(0)} ~ ${(F1 + F2).toFixed(0)} N；夹角越大力越小，θ=90° 时 F=√(F₁²+F₂²)=${Math.sqrt(F1 * F1 + F2 * F2).toFixed(2)} N。</div>`;
+  }
+
+  slider(ctrl, "F₁", 1, 10, 0.5, F1, " N", v => { F1 = v; draw(); });
+  slider(ctrl, "F₂", 1, 10, 0.5, F2, " N", v => { F2 = v; draw(); });
+  slider(ctrl, "夹角 θ", 0, 180, 5, th, "°", v => { th = v; draw(); });
+  draw();
+  return { stop() {} };
+}
+
+/* ---------- 动画4：牛顿第二定律 ---------- */
+function simNewton(canvas, ctrl, readout) {
+  const W = 520, H = 200;
+  let ctx = prep(canvas, W, H);
+  let F = 10, m = 2, mu = 0.2, v = 0, x = 0, playing = true, raf = null, last = 0;
+  const g = 9.8;
+  const X0 = 60, X1 = 400, floorY = 150;
+  let px = X0;
+
+  function calcA() {
+    const fmax = mu * m * g;
+    if (v <= 0 && F <= fmax) return 0;
+    const net = F - (v > 0 ? fmax : Math.min(F, fmax));
+    return net / m;
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    // 地面
+    ctx.fillStyle = "#e2e8f0"; ctx.fillRect(0, floorY, W, H - floorY);
+    ctx.strokeStyle = "#94a3b8"; ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
+
+    const bw = 46, bh = 34;
+    const bx = px;
+    ctx.fillStyle = "#3b82f6"; ctx.fillRect(bx, floorY - bh, bw, bh);
+    ctx.fillStyle = "#1e40af"; ctx.font = "bold 12px system-ui";
+    ctx.fillText(m.toFixed(1) + "kg", bx + 8, floorY - 14);
+
+    // 拉力箭头
+    const a = calcA();
+    const fArrow = Math.min(90, F * 4);
+    ctx.strokeStyle = "#ef4444"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(bx + bw, floorY - bh / 2); ctx.lineTo(bx + bw + fArrow, floorY - bh / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(bx + bw + fArrow, floorY - bh / 2);
+    ctx.lineTo(bx + bw + fArrow - 8, floorY - bh / 2 - 4);
+    ctx.lineTo(bx + bw + fArrow - 8, floorY - bh / 2 + 4); ctx.fillStyle = "#ef4444"; ctx.fill();
+    ctx.fillStyle = "#ef4444"; ctx.font = "12px system-ui";
+    ctx.fillText("F=" + F.toFixed(0) + "N", bx + bw + 6, floorY - bh / 2 - 10);
+
+    // 摩擦箭头（向左）
+    if (v > 0) {
+      const fw = Math.min(60, mu * m * g * 4);
+      ctx.strokeStyle = "#f59e0b"; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(bx + 4, floorY + 16); ctx.lineTo(bx + 4 - fw, floorY + 16); ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(bx + 4 - fw, floorY + 16);
+      ctx.lineTo(bx + 4 - fw + 8, floorY + 11);
+      ctx.lineTo(bx + 4 - fw + 8, floorY + 21);
+      ctx.closePath(); ctx.fillStyle = "#f59e0b"; ctx.fill();
+      ctx.fillStyle = "#f59e0b"; ctx.font = "11px system-ui";
+      ctx.fillText("f=" + (mu * m * g).toFixed(1) + "N", Math.max(4, bx - fw + 4), floorY + 36);
+    }
+
+    // 加速度标注
+    ctx.fillStyle = "#0f766e"; ctx.font = "bold 13px system-ui";
+    ctx.fillText("a = " + a.toFixed(2) + " m/s²", 20, 30);
+    ctx.fillStyle = "#475569"; ctx.font = "12px system-ui";
+    ctx.fillText("v = " + v.toFixed(2) + " m/s　x = " + ((px - X0) / 40).toFixed(1) + " m", 20, 52);
+
+    readout.innerHTML = `<b>合力</b> F合 = ${(F - (v > 0 ? mu * m * g : Math.min(F, mu * m * g))).toFixed(1)} N　<b>a = F合/m</b> = ${a.toFixed(2)} m/s²
+      <div class="text-xs text-slate-500 mt-1">${a === 0 ? "F 不足以克服最大静摩擦（μmg = " + (mu * m * g).toFixed(1) + " N），物块保持静止。" : "加速度方向始终与合力方向一致；质量越大加速越慢，摩擦越大加速越慢。"}</div>`;
+  }
+
+  let lastTs = 0, acc = 0;
+  function step(dt) {
+    const a = calcA();
+    v += a * dt;
+    if (v < 0) v = 0;
+    px += v * 40 * dt;
+    if (px > X1) { px = X1; playing = false; }
+  }
+  function loop(ts) {
+    if (!playing) return;
+    if (!lastTs) lastTs = ts;
+    acc += Math.min(0.5, (ts - lastTs) / 1000);
+    lastTs = ts;
+    while (acc >= 0.008) { step(0.008); acc -= 0.008; }
+    draw();
+    if (playing) raf = requestAnimationFrame(loop);
+  }
+
+  slider(ctrl, "拉力 F", 0, 30, 1, F, " N", v2 => { F = v2; draw(); });
+  slider(ctrl, "质量 m", 1, 10, 0.5, m, " kg", v2 => { m = v2; draw(); });
+  slider(ctrl, "摩擦 μ", 0, 0.6, 0.05, mu, "", v2 => { mu = v2; draw(); });
+  btnRow(ctrl, [
+    { t: "▶ 开始/继续", primary: true, fn: () => { if (px >= X1) { px = X0; v = 0; } playing = true; lastTs = 0; if (raf) cancelAnimationFrame(raf); raf = requestAnimationFrame(loop); } },
+    { t: "暂停", fn: () => { playing = false; } },
+    { t: "重置", fn: () => { px = X0; v = 0; playing = false; draw(); } }
+  ]);
+  draw();
+  raf = requestAnimationFrame(loop);
+  return { stop() { playing = false; if (raf) cancelAnimationFrame(raf); } };
+}
+</script>
+</body>
+</html>
+
+
