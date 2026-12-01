@@ -128,6 +128,7 @@
     <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
       <h1 id="appTitle" class="text-lg font-bold text-blue-600">高一物理</h1>
       <div class="flex items-center gap-2 flex-wrap">
+        <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">仅本机</span>
         <span id="userInfo" class="text-xs text-slate-500"></span>
         <button onclick="logout()" class="px-2.5 py-1 rounded bg-white border text-xs">退出</button>
       </div>
@@ -1088,32 +1089,280 @@ let qIndex = 0;
 let learnTimer = null;
 let activeSim = null;
 
-function loadData() {
-  try {
-    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (raw && raw.records) data = { records: raw.records, wrongs: raw.wrongs || [], learn: raw.learn || {} };
-  } catch (e) {}
-  // 题库更新后，旧记录里可能残留已不存在的题号，先清理，避免页面渲染报错
+/* ---------- Supabase 云端同步 ----------
+   网页仍在 GitHub Pages 上跑，只把学习数据放到 Supabase：
+   登录走 Auth（邮箱密码），数据是一行 JSONB 快照（单孩家庭，够用且省代码）。
+   anon/publishable key 放前端是设计允许的；secret key 绝不能出现在这里。 */
+const CLOUD = {
+  enabled: true,
+  url: "https://tbqachzzvuzgsxywqktt.supabase.co",
+  key: "sb_publishable_K_lIF2gyv09lr08rLAHtmA_7aaNnpIK"
+};
+// 演示账号 → 云端账号映射（密码与登录框一致，已用管理员接口建好并确认邮箱）
+const CLOUD_USERS = {
+  student: { email: "student@example.com", role: "student" },
+  admin:   { email: "parent@example.com",  role: "parent"  }
+};
+const STATE_ROW = "demo";               // 学生数据只有一行，键固定
+const SESSION_KEY = "physicLearnSession";
+
+let session = null;                     // {access_token, refresh_token, expires_at, email}
+let syncTimer = null;
+
+function normData(d) {
+  const out = { records: {}, wrongs: [], learn: {} };
+  if (!d || typeof d !== "object") return out;
+  if (d.records) Object.keys(d.records).forEach(k => {
+    const r = d.records[k] || {};
+    out.records[k] = { total: +r.total || 0, correct: +r.correct || 0 };
+  });
+  if (Array.isArray(d.wrongs)) d.wrongs.forEach(w => {
+    if (w && w.chId != null && w.qi != null) out.wrongs.push({
+      chId: w.chId, qi: +w.qi, count: +w.count || 1,
+      mastered: !!w.mastered, vtPass: +w.vtPass || 0, vtAt: w.vtAt || null
+    });
+  });
+  if (d.learn) Object.keys(d.learn).forEach(k => {
+    const l = d.learn[k] || {};
+    out.learn[k] = { seconds: +l.seconds || 0, done: !!l.done };
+  });
+  return out;
+}
+
+// 合并两台设备的数据：计数取大、掌握取或、（错题不会因为换设备而“倒退”）
+function mergeData(a, b) {
+  const A = normData(a), B = normData(b), out = { records: {}, wrongs: [], learn: {} };
+  Object.keys(A.records).forEach(k => out.records[k] = { ...A.records[k] });
+  Object.keys(B.records).forEach(k => {
+    const x = A.records[k], y = B.records[k];
+    out.records[k] = x ? { total: Math.max(x.total, y.total), correct: Math.max(x.correct, y.correct) } : { ...y };
+  });
+  const wi = {};
+  A.wrongs.forEach(w => wi[w.chId + "|" + w.qi] = { ...w });
+  B.wrongs.forEach(w => {
+    const k = w.chId + "|" + w.qi, x = wi[k];
+    if (!x) { wi[k] = { ...w }; return; }
+    wi[k] = {
+      chId: w.chId, qi: w.qi,
+      count: Math.max(x.count, w.count),
+      mastered: x.mastered || w.mastered,
+      vtPass: Math.max(x.vtPass, w.vtPass),
+      vtAt: (x.vtAt || "") >= (w.vtAt || "") ? x.vtAt : w.vtAt
+    };
+  });
+  Object.keys(wi).forEach(k => out.wrongs.push(wi[k]));
+  Object.keys(A.learn).forEach(k => out.learn[k] = { ...A.learn[k] });
+  Object.keys(B.learn).forEach(k => {
+    const x = A.learn[k], y = B.learn[k];
+    out.learn[k] = x ? { seconds: Math.max(x.seconds, y.seconds), done: x.done || y.done } : { ...y };
+  });
+  return out;
+}
+
+// 题库改版后，旧记录里可能残留已不存在的题号，清掉避免渲染报错
+function sanitizeWrongs() {
   const before = data.wrongs.length;
   data.wrongs = data.wrongs.filter(w => {
     const c = chapters.find(x => x.id === w.chId);
     return !!(c && c.questions[w.qi]);
   });
-  if (data.wrongs.length !== before) saveData();
+  return data.wrongs.length !== before;
 }
-function saveData() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+function loadData() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (raw && raw.records) data = normData(raw);
+  } catch (e) {}
+  if (sanitizeWrongs()) saveDataRaw();
+}
+
+function saveDataRaw() { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+
+// 所有业务代码都只调 saveData()：先落本机（断网也不丢），再防抖推云端
+function saveData() {
+  saveDataRaw();
+  schedulePush();
+}
+
+/* ---------- 状态徽标 ---------- */
+function setSync(kind, text) {
+  const el = document.getElementById("syncBadge");
+  if (!el) return;
+  el.innerText = text;
+  const cls = {
+    syncing: "bg-blue-50 text-blue-600",
+    synced:  "bg-green-50 text-green-700",
+    offline: "bg-amber-50 text-amber-700",
+    off:     "bg-slate-100 text-slate-500"
+  }[kind] || "bg-slate-100 text-slate-500";
+  el.className = "text-[11px] px-2 py-0.5 rounded-full " + cls;
+}
+
+/* ---------- Auth ---------- */
+async function sbToken(body) {
+  const r = await fetch(CLOUD.url + "/auth/v1/token?grant_type=" + body.grant_type, {
+    method: "POST",
+    headers: { apikey: CLOUD.key, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const e = new Error(j.error_description || j.msg || j.error || ("HTTP " + r.status));
+    e.status = r.status;
+    throw e;
+  }
+  const keep = session && session.email;
+  session = {
+    access_token: j.access_token,
+    refresh_token: j.refresh_token,
+    expires_at: Date.now() + Math.max(60, (j.expires_in || 3600) - 120) * 1000,
+    email: (j.user && j.user.email) || body.email || keep || ""
+  };
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  return session;
+}
+
+async function sbSignIn(email, password) {
+  return sbToken({ grant_type: "password", email: email, password: password });
+}
+
+async function sbEnsureToken() {
+  if (!session) {
+    try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (e) { session = null; }
+  }
+  if (!session) return false;
+  if (Date.now() < (session.expires_at || 0)) return true;
+  if (!session.refresh_token) return false;
+  const keepEmail = session.email;
+  try {
+    await sbToken({ grant_type: "refresh_token", refresh_token: session.refresh_token });
+    if (!session.email) session.email = keepEmail;
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    return true;
+  } catch (e) {
+    session = null;
+    localStorage.removeItem(SESSION_KEY);
+    return false;
+  }
+}
+
+/* ---------- 数据读写 ---------- */
+async function sbRest(path, opts) {
+  opts = opts || {};
+  if (!(await sbEnsureToken())) throw new Error("NO_SESSION");
+  const call = () => fetch(CLOUD.url + "/rest/v1" + path, {
+    method: opts.method || "GET",
+    headers: Object.assign({
+      apikey: CLOUD.key,
+      Authorization: "Bearer " + (session ? session.access_token : ""),
+      "Content-Type": "application/json"
+    }, opts.headers || {}),
+    body: opts.body
+  });
+  let r = await call();
+  if (r.status === 401 && session && session.refresh_token) {
+    const rt = session.refresh_token;
+    try { await sbToken({ grant_type: "refresh_token", refresh_token: rt }); r = await call(); } catch (e) {}
+  }
+  const txt = await r.text();
+  if (!r.ok) {
+    let msg = txt;
+    try { const j = JSON.parse(txt); msg = j.message || j.hint || txt; } catch (e) {}
+    const err = new Error(msg);
+    err.status = r.status;
+    throw err;
+  }
+  return txt ? JSON.parse(txt) : null;
+}
+
+async function cloudLoad() {
+  const rows = await sbRest("/physic_state?student_id=eq." + STATE_ROW + "&select=payload,updated_at");
+  return rows && rows[0] ? rows[0] : null;
+}
+
+async function cloudPush(quiet) {
+  if (!CLOUD.enabled || !session || (currentUser && currentUser.role === "admin")) return;
+  if (!quiet) setSync("syncing", "⏳ 同步中…");
+  await sbRest("/physic_state?on_conflict=student_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify([{ student_id: STATE_ROW, payload: data, updated_at: new Date().toISOString() }])
+  });
+  setSync("synced", "☁️ 已同步");
+}
+
+function schedulePush() {
+  if (!CLOUD.enabled || !session || (currentUser && currentUser.role === "admin")) return;
+  if (!document.getElementById("syncBadge")) return;
+  setSync("syncing", "⏳ 同步中…");
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(async () => {
+    try { await cloudPush(true); }
+    catch (e) { setSync("offline", "⚠️ 未同步，已存本机"); }
+  }, 1200);
+}
+
+// 登录后对齐云端：学生合并本机+云端再推上去；家长只读云端
+async function syncOnLogin() {
+  if (!CLOUD.enabled) { setSync("off", "仅本机"); return; }
+  if (!session) { setSync("offline", "离线：本机数据"); return; }
+  setSync("syncing", "⏳ 读取云端…");
+  let row = null;
+  try { row = await cloudLoad(); }
+  catch (e) { setSync("offline", "⚠️ 云端读取失败，用本机数据"); return; }
+
+  const remote = row && row.payload ? normData(row.payload) : null;
+
+  if (currentUser.role === "admin") {
+    if (remote) { data = remote; sanitizeWrongs(); saveDataRaw(); }
+    setSync("synced", "☁️ 已同步");
+    return;
+  }
+
+  if (remote) {
+    data = mergeData(data, remote);
+    sanitizeWrongs();
+    saveDataRaw();
+    try { await cloudPush(true); } catch (e) { setSync("offline", "⚠️ 上传失败，已存本机"); return; }
+  } else {
+    try { await cloudPush(true); } catch (e) { setSync("offline", "⚠️ 上传失败，已存本机"); return; }
+  }
+}
 loadData();
 
 /* =========================================================
    登录
 ========================================================= */
-function login() {
+async function login() {
   const u = document.getElementById("inpUser").value.trim();
   const p = document.getElementById("inpPwd").value.trim();
   const err = document.getElementById("loginErr");
   err.classList.add("hidden");
   const m = DEMO_USERS.find(x => x.username === u && x.password === p);
   if (!m) { err.innerText = "用户名或密码错误"; err.classList.remove("hidden"); return; }
+
+  // 先本地校验（离线也能进），再用同一组账号换云端 token
+  const cu = CLOUD_USERS[m.username];
+  if (CLOUD.enabled && cu) {
+    setSync("syncing", "⏳ 登录云端…");
+    try {
+      await sbSignIn(cu.email, p);
+    } catch (e) {
+      if (e.status === 400 || e.status === 401) {
+        err.innerText = "云端账号校验没通过，请检查密码";
+        err.classList.remove("hidden");
+        setSync("off", "仅本机");
+        return;
+      }
+      setSync("offline", "⚠️ 云端连不上，先用本机数据");
+    }
+  }
+  await applySignedIn(m);
+}
+
+// 进入主界面 + 同步 + 渲染；登录与自动登录共用
+async function applySignedIn(m) {
   currentUser = { username: m.username, role: m.role };
   const isAdmin = m.role === "admin";
   document.getElementById("loginPanel").classList.add("hidden");
@@ -1126,6 +1375,9 @@ function login() {
   document.getElementById("tab-wrong").classList.toggle("hidden", isAdmin);
   // 管理员只有一个页面，页签栏没必要留着
   document.getElementById("tabBar").classList.toggle("hidden", isAdmin);
+
+  await syncOnLogin();
+
   if (isAdmin) {
     switchTab("admin");
   } else {
@@ -1136,10 +1388,29 @@ function login() {
   }
 }
 
+// 刷新页面后凭 refresh_token 自动恢复登录，省得每次重输
+async function restoreSession() {
+  if (!CLOUD.enabled) return;
+  try {
+    const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
+    if (!raw || !raw.refresh_token) return;
+    session = raw;
+    if (!(await sbEnsureToken())) return;
+    const isParent = (session.email || "") === CLOUD_USERS.admin.email;
+    const m = DEMO_USERS.find(x => x.role === (isParent ? "admin" : "student"));
+    if (!m) return;
+    await applySignedIn(m);
+  } catch (e) {}
+}
+
 function logout() {
   stopLearnTimer();
   stopSim();
   currentUser = null;
+  clearTimeout(syncTimer);
+  session = null;
+  localStorage.removeItem(SESSION_KEY);
+  setSync("off", "仅本机");
   document.getElementById("loginPanel").classList.remove("hidden");
   document.getElementById("mainPanel").classList.add("hidden");
 }
@@ -2237,8 +2508,18 @@ function simNewton(canvas, ctrl, readout) {
   raf = requestAnimationFrame(loop);
   return { stop() { playing = false; if (raf) cancelAnimationFrame(raf); } };
 }
+restoreSession();
+
+window.addEventListener("online",  () => { if (session && currentUser) { saveDataRaw(); cloudPush(true).catch(() => setSync("offline", "⚠️ 未同步，已存本机")); } });
+window.addEventListener("offline", () => setSync("offline", "⚠️ 离线，已存本机"));
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden" && syncTimer && session && currentUser && currentUser.role !== "admin") {
+    clearTimeout(syncTimer);
+    syncTimer = null;
+    saveDataRaw();
+    cloudPush(true).catch(() => {});
+  }
+});
 </script>
 </body>
 </html>
-
-
