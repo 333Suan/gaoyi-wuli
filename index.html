@@ -175,6 +175,12 @@
         <div class="bg-white rounded-2xl p-4 mb-4">
           <h3 class="font-semibold mb-3 flex items-center gap-2">📘 知识精讲<span class="text-[11px] font-normal text-slate-400">（老师没讲透的，这里补）</span></h3>
           <div id="dLessons" class="space-y-3"></div>
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <h4 class="font-semibold text-sm flex items-center gap-2 mb-1">🕹️ 配套互动仿真<span class="text-[11px] font-normal text-slate-400">（按本章知识点直达，不用去 PhET 翻目录）</span></h4>
+            <p class="text-[11px] text-slate-400 mb-2">点开就是对应仿真页；进页面后按卡片里写的屏名点一下即可。手机、iPad 都能玩，无需登录。</p>
+            <div id="dSims" class="space-y-2"></div>
+            <p id="dSimNote" class="hidden text-[11px] text-amber-700 bg-amber-50 rounded-lg p-2 mt-2 leading-relaxed"></p>
+          </div>
         </div>
 
         <!-- 动画 -->
@@ -332,10 +338,16 @@ const globalRes = [
     d: "人教版必修一逐节名师课例，含课件讲义。首次使用需注册登录。"
   },
   {
-    t: "PhET 物理互动仿真（科罗拉多大学，中文界面）",
+    t: "PhET 力和运动：基础（网页版直达，免登录）",
     s: "phet.colorado.edu",
-    u: "https://phet.colorado.edu/zh_CN/?locale=in",
-    d: "世界级物理仿真库，无需登录，可直接玩。适合搞懂抽象概念。"
+    u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_zh_CN.html",
+    d: "必修一用得最多的一个仿真，含「拔河比赛 / 运动 / 摩擦力 / 加速度」四屏。点开即玩，不用注册；每章「知识精讲」里都已按知识点放好直达链接，进章节点就行。"
+  },
+  {
+    t: "PhET 仿真总目录（查其他仿真时再看）",
+    s: "phet.colorado.edu",
+    u: "https://phet.colorado.edu/zh_CN/",
+    d: "全部仿真按学科分类。注意：目录混有初中、高二高三和大学内容（如抛体、力矩、能量），必修一阶段容易挑花眼，所以本章知识点请优先用章节里的直达入口。"
   },
   {
     t: "B站：33集全 高一物理必修第一册（2025新版）",
@@ -355,6 +367,13 @@ const chapters = [
   sub: "质点 · 参考系 · 时间与时刻 · 位移与路程 · 速度 · 加速度",
   sim: "displacement",
   simTip: "同样从 A 到 B，曲线走和直线走，位移一样吗？路程呢？点播放观察。",
+  sims: [
+    { t: "力和运动：基础 · 运动 / 加速度", s: "PhET", u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_zh_CN.html",
+      kp: "速度的方向与大小、加速/减速、加速度方向与速度方向的关系",
+      screen: "运动（感受速度）→ 加速度（看方向关系）",
+      tip: "先点「运动」屏：让小车动起来，看速度表读数怎么变；再点「加速度」屏：力朝前推，速度表均匀增大（a 与 v 同向）；力朝后拉，速度表减小（a 与 v 反向）。正好对应第 4、5 张知识卡。" }
+  ],
+  simNote: "说明：PhET 的「运动的人」（Moving Man）只有旧版 Java，网页版已下线，所以本章没有专门的 x-t 图像仿真。x-t、v-t 图象请用下面的「🎬 动画演示」，那里能拖参数看实时图像，比 PhET 更贴人教版。",
   lessons: [
     { h: "质点：为什么可以把一个大物体“看成一个点”",
       p: "质点不是“很小的物体”，而是<b>把物体全部质量集中到一个点</b>的理想化模型。判断标准只有一条：<b>物体的形状、大小对所研究的问题是否可以忽略</b>。研究地球绕太阳公转 → 可以当质点；研究地球自转 → 不能。研究高铁从广州到北京的时间 → 可以；研究车轮转动 → 不可以。" },
@@ -404,6 +423,13 @@ const chapters = [
   sub: "速度公式 · 位移公式 · v-t 图像 · 推论 · 自由落体",
   sim: "vt",
   simTip: "拖动初速度 v₀ 和加速度 a，观察小车和右边的 v-t 图。重点看图线斜率（加速度）和线下面积（位移）。",
+  sims: [
+    { t: "力和运动：基础 · 加速度", s: "PhET", u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_zh_CN.html",
+      kp: "匀变速：a 恒定 → 速度均匀变化；a 与 v 同向加速、反向减速",
+      screen: "加速度（主体）→ 运动（对比匀速）",
+      tip: "点「加速度」屏：把力固定在一个值，看速度表是不是每秒增加差不多的量（这就是“匀”变），力越大表走得越快（a 越大）；把力反向，速度表均匀掉下来，就是匀减速。再点「运动」屏，对比没有净力时的匀速。" }
+  ],
+  simNote: "说明：PhET 没有网页版的 v-t 图像仿真，本章「v-t 图斜率、面积」请用下面的「🎬 动画演示」——拖 v₀ 和 a 时右侧曲线会实时变化，比 PhET 更直接。",
   lessons: [
     { h: "什么叫匀变速：a 恒定，不是 v 恒定",
       p: "匀变速直线运动 = 加速度<b>大小和方向都不变</b>的直线运动。速度均匀变化（每秒钟变化量相同）。a 与 v 同向 → 匀加速；a 与 v 反向 → 匀减速。" },
@@ -453,6 +479,20 @@ const chapters = [
   sub: "重力 · 弹力 · 摩擦力 · 力的合成与分解",
   sim: "vector",
   simTip: "拖动 F₁、F₂ 和夹角，观察红色合力怎么变。把夹角拉到 0°、90°、180° 分别看看。",
+  sims: [
+    { t: "向量相加 · 二维向量", s: "PhET", u: "https://phet.colorado.edu/sims/html/vector-addition/latest/vector-addition_zh_CN.html",
+      kp: "力的合成与分解：平行四边形定则、合力范围",
+      screen: "二维向量（画图）→ 实验（验证）",
+      tip: "点「二维向量」屏：拖动两条箭头（就是 F₁、F₂），看虚线画出的平行四边形和合力；把夹角从 0° 拉到 180°，合力从“两力相加”变到“两力相减”。再点「实验」屏，用实测数值验证你算的合力对不对。" },
+    { t: "力和运动：基础 · 摩擦力", s: "PhET", u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_zh_CN.html",
+      kp: "摩擦力：静摩擦、最大静摩擦、滑动摩擦",
+      screen: "摩擦力",
+      tip: "点「摩擦力」屏：先不加推力，小车不动 → 静摩擦在“顶着”；慢慢加力，到某一刻小车突然动起来 → 这就是最大静摩擦被超过；动起来后摩擦力反而略小一点。改变地面材质再看一次，理解 μ 的影响。" },
+    { t: "质量和弹簧 · 胡克定律", s: "PhET", u: "https://phet.colorado.edu/sims/html/masses-and-springs/latest/masses-and-springs_zh_CN.html",
+      kp: "弹力与胡克定律 F=kx、弹簧的伸长与形变",
+      screen: "入门（看伸长）→ 实验室（量 k）",
+      tip: "点「入门」屏：挂不同质量的砝码，看弹簧伸长多少；再点「实验室」屏，用尺子量伸长量 x、读出弹簧测力计示数 F，自己算 F/x，看看是不是一个定值（劲度系数 k）。" }
+  ],
   lessons: [
     { h: "重力：方向是“竖直向下”，不是“垂直向下”",
       p: "G = mg，方向<b>竖直向下</b>（指向地心附近），不是垂直于接触面。重心是重力的等效作用点，形状规则、质量均匀的物体在几何中心；重心<b>可以在物体之外</b>（如圆环）。" },
@@ -502,6 +542,20 @@ const chapters = [
   sub: "牛顿第一/第二/第三定律 · 超重与失重",
   sim: "newton",
   simTip: "调拉力 F、质量 m、摩擦系数 μ，看加速度 a 怎么变。试试 F 小于最大静摩擦时物块动不动。",
+  sims: [
+    { t: "力和运动：基础 · 加速度", s: "PhET", u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_zh_CN.html",
+      kp: "牛顿第二定律 F=ma：a 与合力成正比、与质量成反比",
+      screen: "加速度",
+      tip: "点「加速度」屏，做两组对照：① 质量不变，力加倍 → 看加速度是不是也加倍；② 力不变，质量加倍 → 看加速度是不是减半。再把摩擦力调大，合力变小，加速度跟着变小——这就是“a 跟的是合力，不是拉力”。" },
+    { t: "力和运动：基础 · 拔河比赛", s: "PhET", u: "https://phet.colorado.edu/sims/html/forces-and-motion-basics/latest/forces-and-motion-basics_zh_CN.html",
+      kp: "合力与平衡、牛顿第一定律（合力为零时的运动状态）",
+      screen: "拔河比赛",
+      tip: "点「拔河比赛」屏：左右两队拉力相等时，箱子合力为零、保持静止或匀速；一边变大，箱子就朝那边加速。用来体会“合力决定运动状态改变”，也顺便理解“平衡”不是“没有力”。" },
+    { t: "质量和弹簧 · 向量", s: "PhET", u: "https://phet.colorado.edu/sims/html/masses-and-springs/latest/masses-and-springs_zh_CN.html",
+      kp: "牛顿第三定律：作用力与反作用力等大、反向、作用在两个物体上",
+      screen: "向量",
+      tip: "点「向量」屏：观察弹簧对上方物体和下方物体的两个力箭头——大小始终相等、方向始终相反，且分别画在两个物体上。这就是“等大反向、不抵消”的直观版本。" }
+  ],
   lessons: [
     { h: "牛顿第一定律：力不是维持运动的原因",
       p: "一切物体总保持匀速直线运动状态或静止状态，直到有外力迫使它改变。它揭示了两件事：<b>① 力是改变运动状态的原因，不是维持运动的原因；② 一切物体都有惯性</b>。<br>惯性只与<b>质量</b>有关，与速度无关——“速度大惯性大”是错的。" },
@@ -1466,7 +1520,7 @@ function renderChapterList() {
           <span class="shrink-0">${tags}</span>
         </div>
         <div class="text-[11px] text-slate-500 mt-1">${ch.sub}</div>
-        <div class="text-[11px] text-slate-400 mt-1">📘 ${ch.lessons.length} 个知识卡 · 🎬 1 个动画 · ▶️ ${ch.videos.length} 个视频 · ✏️ ${ch.questions.length} 道精选题</div>
+        <div class="text-[11px] text-slate-400 mt-1">📘 ${ch.lessons.length} 个知识卡 · 🕹️ ${(ch.sims || []).length} 个仿真 · 🎬 1 个动画 · ▶️ ${ch.videos.length} 个视频 · ✏️ ${ch.questions.length} 道精选题</div>
       </div>`;
   });
 }
@@ -1498,6 +1552,29 @@ function suggestHtml() {
 /* =========================================================
    打开 / 关闭章节
 ========================================================= */
+/* ---------- 章节配套互动仿真（按知识点直达） ---------- */
+function renderChapterSims() {
+  const w = document.getElementById("dSims");
+  const note = document.getElementById("dSimNote");
+  if (!w) return;
+  const sims = (currentChapter && currentChapter.sims) || [];
+  w.innerHTML = sims.length ? sims.map(sm => `
+    <a href="${sm.u}" target="_blank" rel="noopener noreferrer" class="block border border-slate-200 rounded-xl p-3 active:bg-slate-50">
+      <div class="flex justify-between items-start gap-2">
+        <div class="text-sm font-medium text-slate-800">${sm.t}</div>
+        <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">${sm.s} ↗</span>
+      </div>
+      <div class="text-[11px] text-slate-600 mt-1"><b class="text-slate-700">对应知识点：</b>${sm.kp}</div>
+      ${sm.screen ? `<div class="text-[11px] text-slate-400 mt-0.5">${sm.screen.indexOf("→") > -1 ? "进页面后依次点：" + sm.screen : "进页面后点「" + sm.screen + "」屏"}</div>` : ""}
+      <div class="text-xs text-slate-600 mt-1 leading-relaxed">${sm.tip}</div>
+    </a>`).join("")
+    : `<div class="text-xs text-slate-500">本章暂无配套仿真，先用下面的动画演示。</div>`;
+  if (note) {
+    if (currentChapter && currentChapter.simNote) { note.innerText = currentChapter.simNote; note.classList.remove("hidden"); }
+    else { note.innerText = ""; note.classList.add("hidden"); }
+  }
+}
+
 function openChapter(cid) {
   currentChapter = chapters.find(c => c.id === cid);
   document.getElementById("chapterListWrap").classList.add("hidden");
@@ -1513,6 +1590,8 @@ function openChapter(cid) {
       <div class="font-medium text-sm mb-1">${i + 1}. ${l.h}</div>
       <div class="text-sm text-slate-600 leading-relaxed">${l.p}</div>
     </div>`).join("");
+
+  renderChapterSims();
 
   document.getElementById("dVideos").innerHTML = currentChapter.videos.map(v => `
     <a href="${v.u}" target="_blank" rel="noopener noreferrer" class="block border rounded-xl p-3 active:bg-slate-50">
