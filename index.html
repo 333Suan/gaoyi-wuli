@@ -552,6 +552,11 @@
       #tabBar{align-items:center;}
     }
 
+
+    @media (min-width:760px){
+      .app-header{background:#fff;}
+    }
+
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800">
@@ -7398,11 +7403,12 @@ function renderChapterList() {
     let pctCh = lr.done ? 100 : (rec.total ? Math.min(85, 20 + rate * 0.6) : (lr.seconds > 0 ? 35 : 0));
     pctCh = Math.round(pctCh);
     const cover = (ch.figs && ch.figs[0] && ch.figs[0].src) || "";
+    const coverThumb = cover ? cover.replace("/figs/", "/figs/thumb/") : "";
     return `
       <div onclick="openChapter('${ch.id}')" class="chapter-card">
         <div class="ch-row">
           <div class="ch-thumb">
-            ${cover ? `<img src="${cover}" alt="${ch.title}" loading="lazy">` : ""}
+            ${coverThumb ? `<img src="${coverThumb}" alt="${ch.title}" width="52" height="52" loading="eager" decoding="async">` : ""}
             <span class="ch-num">${String(i + 1).padStart(2, "0")}</span>
           </div>
           <div class="ch-main">
