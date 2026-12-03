@@ -403,6 +403,11 @@
       .kn-card.has-fig{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;}
       .kn-card.has-fig .kn-main{grid-column:1;}
       .kn-card.has-fig .kn-fig{grid-column:2;grid-row:1;margin-top:0;}
+      .kn-card.has-fig.wide-fig{display:block;}
+      .kn-card.has-fig.wide-fig .kn-main{grid-column:auto;}
+      .kn-card.has-fig.wide-fig .kn-fig{grid-column:auto;grid-row:auto;margin-top:12px;}
+      .kn-card.has-fig.wide-fig .kn-fig{max-width:840px;margin-left:auto;margin-right:auto;}
+      .kn-card.has-fig.wide-fig .kn-fig img{max-height:none;}
       .kn-card.has-fig .kn-text{max-width:none;}
       #dLessons{max-width:100%;}
     }
@@ -948,7 +953,7 @@ const POL_RES = [
 const GEO_CHAPTERS = [
 {
   id: "ch1",
-  figs: [{"src": "assets/figs/geo-ch1-layers.webp", "cap": "地球内部圈层（本站绘制示意图）：由外向内为地壳—地幔—外核（液态）—内核（固态）；上地幔顶部的软流层是岩浆主要发源地。", "at": 5}, {"src": "assets/figs/geo-ch1-space.webp", "cap": "太阳系八大行星（示意图）：由近及远为水星、金星、地球、火星、木星、土星、天王星、海王星；木星、土星体积最大。", "at": 0}],
+  figs: [{"src": "assets/figs/geo-ch1-layers.webp", "cap": "地球内部圈层（本站绘制示意图）：由外向内为地壳—地幔—外核（液态）—内核（固态）；上地幔顶部的软流层是岩浆主要发源地。", "at": 5}, {"src": "assets/figs/geo-ch1-space.webp", "cap": "太阳系八大行星（示意图）：图中由近及远依次标注水星、金星、地球、火星、木星、土星、天王星、海王星；木星、土星体积最大。", "at": 0, "wide": true}],
   title: "第一章 宇宙中的地球",
   sub: "地球的宇宙环境 · 太阳对地球的影响 · 地球的历史 · 地球的圈层结构",
   sim: "layers",
@@ -7482,12 +7487,12 @@ function openChapter(cid) {
     const title = l.h.replace(/^\d+[.、]\s*/, "");
     const fig = figs.find(f => f && f.at === i);
     const figHtml = fig ? `
-      <figure class="kn-fig">
+      <figure class="kn-fig${fig.wide ? " wide" : ""}">
         <img src="${fig.src}" alt="${fig.cap}" loading="lazy" onclick="window.open(this.src,'_blank')">
         <figcaption><span class="fc-ico">🖼️</span><span>${fig.cap}</span></figcaption>
       </figure>` : "";
     return `
-      <div class="kn-card ${warn ? "warn has-fig" : (fig ? "has-fig" : "")}">
+      <div class="kn-card ${warn ? "warn has-fig" : (fig ? "has-fig" : "")}${fig && fig.wide ? " wide-fig" : ""}">
         <div class="kn-main">
           <div class="kn-head">
             <span class="kn-idx">${String(i + 1).padStart(2, "0")}</span>
