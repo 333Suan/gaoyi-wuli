@@ -8,6 +8,7 @@
   <meta name="theme-color" content="#eff6ff">
   <meta name="format-detection" content="telephone=no">
   <title>高一文科学习中心</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%232563eb'/%3E%3Ctext x='50' y='70' font-size='54' text-anchor='middle' fill='white' font-family='sans-serif'%3E%E6%96%87%3C/text%3E%3C/svg%3E">
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { font-family: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; }
@@ -93,45 +94,520 @@
       #printMask > div { margin: 0 !important; max-width: 100% !important; }
       #printSheet { box-shadow: none !important; border-radius: 0 !important; padding: 0 !important; }
     }
+
+    /* ================= 2026 UI 改版：学习路径式界面 ================= */
+    :root{
+      --bg:#f3f6fb; --card:#ffffff; --line:#e5ebf4; --line-strong:#d5deec;
+      --ink:#0f172a; --ink-2:#334155; --muted:#7c8798; --faint:#9aa5b5;
+      --accent:#0d9488; --accent-ink:#0f766e; --accent-soft:#e6f7f4;
+      --accent-grad:linear-gradient(135deg,#14b8a6,#0d9488);
+      --shadow:0 1px 2px rgba(15,23,42,.04), 0 10px 30px -22px rgba(15,23,42,.35);
+      --shadow-lg:0 18px 40px -28px rgba(15,23,42,.45);
+      --radius:18px;
+    }
+    #app[data-subj="hist"]{--accent:#d97706;--accent-ink:#b45309;--accent-soft:#fef3e2;--accent-grad:linear-gradient(135deg,#f59e0b,#d97706);}
+    #app[data-subj="pol"]{--accent:#dc2626;--accent-ink:#b91c1c;--accent-soft:#fdeaea;--accent-grad:linear-gradient(135deg,#f87171,#dc2626);}
+
+    html{-webkit-text-size-adjust:100%;}
+    body{
+      background:
+        radial-gradient(1100px 520px at 8% -8%, #e3f2fd 0%, rgba(227,242,253,0) 62%),
+        radial-gradient(900px 460px at 102% -2%, #fef3e2 0%, rgba(254,243,226,0) 58%),
+        var(--bg);
+      background-attachment:fixed;
+      color:var(--ink);
+    }
+    #app{max-width:1080px;}
+    .bg-white.rounded-2xl{
+      background:var(--card)!important;border:1px solid var(--line)!important;border-radius:var(--radius)!important;
+      box-shadow:var(--shadow);
+    }
+    .border{border-color:var(--line)!important;}
+    .text-slate-800{color:var(--ink)!important;}
+    .text-slate-600{color:var(--ink-2)!important;}
+
+    /* ---------- 顶栏 ---------- */
+    .app-header{
+      position:sticky;top:0;z-index:35;
+      margin:-16px -12px 14px;padding:10px 12px 10px;
+      background:rgba(255,255,255,.78);
+      -webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);
+      border-bottom:1px solid rgba(229,235,244,.9);
+    }
+    .brand-mark{
+      width:34px;height:34px;border-radius:11px;flex:0 0 auto;
+      background:linear-gradient(135deg,#2563eb,#0ea5e9);color:#fff;
+      display:flex;align-items:center;justify-content:center;
+      font-weight:800;font-size:15px;letter-spacing:1px;
+      box-shadow:0 8px 18px -10px rgba(37,99,235,.7);
+    }
+    #appTitle{font-size:17px!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:-.3px;}
+    .brand-sub{font-size:10.5px;color:var(--faint);letter-spacing:.5px;margin-top:1px;}
+    #syncBadge{font-size:10.5px;border:1px solid var(--line);background:#f8fafc!important;}
+    #userInfo{font-size:11.5px;color:var(--muted)!important;}
+    .logout-btn{width:30px;height:30px;border-radius:9px;background:#f8fafc!important;border:1px solid var(--line)!important;color:#64748b;font-size:13px;display:inline-flex;align-items:center;justify-content:center;}
+
+    /* ---------- 底部导航（手机）/ 顶部胶囊（平板） ---------- */
+    @media (max-width:719px){
+      #app{padding-bottom:92px;}
+      #tabBar{
+        position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0!important;
+        padding:6px 12px calc(6px + env(safe-area-inset-bottom));
+        background:rgba(255,255,255,.94);
+        -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+        border-top:1px solid var(--line);box-shadow:0 -10px 30px -22px rgba(15,23,42,.5);
+        gap:4px!important;overflow:visible!important;
+      }
+      #tabBar .tab-btn{
+        flex:1;display:flex;align-items:center;justify-content:center;gap:3px;
+        background:transparent!important;color:#7c8798!important;border:0!important;
+        font-size:12px;font-weight:600;padding:7px 4px!important;border-radius:11px;white-space:nowrap;
+      }
+      #tabBar .tab-btn.active{background:var(--accent-soft)!important;color:var(--accent-ink)!important;}
+      #tabBar .tab-btn.hidden{display:none!important;}
+    }
+    @media (min-width:720px){
+      #tabBar{position:static;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;margin-bottom:16px!important;}
+      #tabBar .tab-btn{
+        background:#fff!important;border:1px solid var(--line)!important;color:#64748b!important;
+        font-size:13.5px;font-weight:600;padding:9px 16px!important;border-radius:11px;box-shadow:0 1px 2px rgba(15,23,42,.03);
+      }
+      #tabBar .tab-btn.active{background:#0f172a!important;border-color:#0f172a!important;color:#fff!important;}
+    }
+
+    /* ---------- 学科切换 ---------- */
+    #subjectBar{
+      background:#fff;border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px!important;
+      box-shadow:0 1px 2px rgba(15,23,42,.04);margin-bottom:14px!important;
+    }
+    .subj-btn{
+      flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      border:0!important;background:transparent!important;color:#7c8798!important;
+      font-size:13px;font-weight:600;padding:9px 8px!important;border-radius:10px;white-space:nowrap;
+      transition:background .18s,color .18s;
+    }
+    .subj-btn.on{background:var(--accent)!important;color:#fff!important;box-shadow:0 6px 16px -10px var(--accent);}
+    .subj-ico{font-size:15px;line-height:1;}
+
+    /* ---------- 首页：学习进度横幅 ---------- */
+    .study-hero{
+      position:relative;overflow:hidden;border-radius:20px!important;padding:18px 18px 16px!important;margin-bottom:14px;
+      background:linear-gradient(135deg,#0f172a 0%,#16233c 62%,#1e3a5f 100%)!important;
+      border:1px solid #23324d!important;box-shadow:var(--shadow-lg);
+      color:#fff;
+    }
+    .study-hero::after{
+      content:"";position:absolute;right:-46px;top:-70px;width:200px;height:200px;border-radius:50%;
+      background:radial-gradient(circle,var(--accent) 0%,transparent 66%);opacity:.45;
+    }
+    .study-hero::before{
+      content:"";position:absolute;left:-30px;bottom:-90px;width:190px;height:190px;border-radius:50%;
+      background:radial-gradient(circle,rgba(56,189,248,.35) 0%,transparent 68%);
+    }
+    .hero-kicker{font-size:10px;letter-spacing:1.6px;color:#8fa6c4;font-weight:700;text-transform:uppercase;}
+    .hero-title{font-size:20px;font-weight:700;line-height:1.35;margin-top:5px;letter-spacing:-.3px;position:relative;z-index:1;}
+    .hero-sub{font-size:12px;color:#a9bcd6;margin-top:5px;line-height:1.6;position:relative;z-index:1;}
+    .hero-stats{display:flex;gap:18px;margin-top:14px;position:relative;z-index:1;}
+    .hero-stat b{font-size:19px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums;}
+    .hero-stat span{display:block;font-size:10.5px;color:#8fa6c4;margin-top:4px;}
+    .hero-ring{
+      --p:0;width:62px;height:62px;border-radius:50%;flex:0 0 auto;position:relative;
+      background:conic-gradient(var(--accent) calc(var(--p)*1%),rgba(255,255,255,.16) 0);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .hero-ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#13203a;}
+    .hero-ring b{position:relative;z-index:1;font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;}
+    .hero-ring b::after{content:"%";font-size:9px;font-weight:600;color:#8fa6c4;margin-left:1px;}
+    .hero-cta{
+      position:relative;z-index:1;width:100%;margin-top:14px;padding:11px 14px;border-radius:12px;border:0;
+      background:#fff;color:#0f172a;font-size:13.5px;font-weight:700;text-align:left;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      box-shadow:0 8px 20px -14px rgba(0,0,0,.8);
+    }
+    .hero-cta span{color:var(--accent);font-weight:700;}
+    .hero-warn{position:relative;z-index:1;margin-top:10px;font-size:11.5px;line-height:1.6;color:#fcd34d;display:flex;gap:6px;}
+
+    /* ---------- 首页：区块标题与章节卡 ---------- */
+    .list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-bottom:10px;}
+    .list-head h2{font-size:16px!important;font-weight:700!important;color:var(--ink)!important;letter-spacing:-.2px;}
+    .list-head .term{font-size:10.5px;color:var(--faint);border:1px solid var(--line);background:#f8fafc;padding:2px 8px;border-radius:99px;white-space:nowrap;}
+    .list-desc{font-size:11.5px;color:var(--muted);line-height:1.7;margin-bottom:12px;}
+
+    .chapter-list{display:grid;grid-template-columns:1fr;gap:10px;}
+    .chapter-card{
+      background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px 13px;cursor:pointer;
+      transition:transform .16s ease,border-color .16s,box-shadow .16s;
+    }
+    .chapter-card:hover{transform:translateY(-1px);border-color:#c9d6e8;box-shadow:0 12px 26px -22px rgba(15,23,42,.5);}
+    .chapter-card:active{transform:scale(.995);}
+    .ch-row{display:flex;gap:11px;align-items:flex-start;}
+    .ch-thumb{
+      width:52px;height:52px;border-radius:12px;overflow:hidden;flex:0 0 auto;position:relative;
+      background:linear-gradient(135deg,var(--accent-soft),#f8fafc);border:1px solid var(--line);
+    }
+    .ch-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+    .ch-thumb .ch-num{
+      position:absolute;left:0;top:0;font-size:9px;font-weight:800;color:#fff;
+      background:rgba(15,23,42,.7);padding:1px 6px;border-bottom-right-radius:8px;letter-spacing:.4px;
+    }
+    .ch-main{flex:1;min-width:0;}
+    .ch-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+    .ch-title{font-size:14px;font-weight:650;line-height:1.4;color:var(--ink);}
+    .ch-status{font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;white-space:nowrap;flex:0 0 auto;margin-top:1px;}
+    .ch-status.done{background:#e8f7ee;color:#15803d;}
+    .ch-status.doing{background:#fff4e5;color:#b45309;}
+    .ch-status.todo{background:#f1f5f9;color:#94a3b8;}
+    .ch-status.rate{background:#eef2ff;color:#4338ca;}
+    .ch-sub{font-size:11px;color:var(--faint);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .ch-bar{height:4px;border-radius:99px;background:#eef2f7;overflow:hidden;margin-top:8px;}
+    .ch-bar i{display:block;height:100%;border-radius:99px;background:var(--accent-grad);transition:width .3s;}
+    .ch-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;}
+    .ch-meta .l{font-size:10px;color:var(--faint);letter-spacing:.1px;}
+    .ch-go{font-size:11px;font-weight:700;color:var(--accent-ink);}
+    .ch-go::after{content:" →";}
+
+    .suggest-card{
+      border:1px solid #fde3b6!important;border-left:4px solid #f59e0b!important;background:#fffbeb!important;
+      border-radius:14px!important;padding:12px 14px!important;
+    }
+    .suggest-card .t{font-size:13px;font-weight:700;color:#92400e;}
+    .suggest-card .d{font-size:11.5px;color:#a16207;line-height:1.75;margin-top:4px;}
+    .suggest-card .b{font-size:10.5px;color:#b45309;opacity:.8;margin-top:4px;}
+    .suggest-card button{background:#d97706!important;border-radius:9px!important;font-size:11.5px!important;padding:6px 12px!important;margin-top:8px;}
+
+    /* 通用资源卡片 */
+    .res-item{
+      display:block;border:1px solid var(--line)!important;border-radius:13px!important;padding:11px 13px!important;
+      background:#fff;transition:border-color .16s,background .16s;
+    }
+    .res-item:hover{border-color:#c9d6e8!important;background:#fbfdff;}
+    .res-item .rt{font-size:13px;font-weight:600;color:var(--ink);}
+    .res-item .rs{font-size:10.5px;color:var(--accent-ink);margin-top:2px;}
+    .res-item .rd{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.65;}
+    .res-item .rk{font-size:11px;color:var(--ink-2);margin-top:5px;line-height:1.6;}
+    .res-item .rk b{color:var(--ink);}
+
+    /* ---------- 详情页 ---------- */
+    .detail-hero{
+      position:relative;overflow:hidden;border-radius:20px!important;padding:16px!important;margin-bottom:14px;
+      background:linear-gradient(135deg,#f8fbff 0%,#fff 55%,var(--accent-soft) 130%)!important;
+      border:1px solid var(--line)!important;box-shadow:var(--shadow);
+    }
+    .detail-hero::after{
+      content:"";position:absolute;right:-50px;top:-60px;width:180px;height:180px;border-radius:50%;
+      background:radial-gradient(circle,var(--accent) 0%,transparent 68%);opacity:.1;
+    }
+    .back-btn{
+      display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:var(--muted);
+      background:#fff;border:1px solid var(--line);border-radius:9px;padding:5px 9px;margin-bottom:10px;
+    }
+    .dh-kicker{font-size:10px;font-weight:800;letter-spacing:1.4px;color:var(--accent-ink);text-transform:uppercase;}
+    #dTitle{font-size:21px!important;font-weight:750!important;line-height:1.38!important;letter-spacing:-.4px;margin-top:5px;color:var(--ink);position:relative;z-index:1;}
+    #dSub{font-size:11.5px!important;color:var(--muted)!important;margin-top:5px!important;line-height:1.65;}
+    .dh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px;position:relative;z-index:1;}
+    .dh-chip{font-size:10.5px;font-weight:600;color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:99px;padding:3px 9px;}
+    .dh-chip b{color:var(--accent-ink);}
+
+    .sec-head{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+    .sec-ico{width:30px;height:30px;border-radius:9px;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:15px;flex:0 0 auto;}
+    .sec-head h3{font-size:14.5px!important;font-weight:700!important;color:var(--ink)!important;line-height:1.3;}
+    .sec-head .hint{font-size:10.5px;color:var(--faint);font-weight:400;display:block;margin-top:1px;}
+
+    /* 知识卡：一卡一图 */
+    #dLessons{display:block!important;}
+    #dLessons > *{margin-top:0!important;}
+    .kn-card{
+      position:relative;background:#fff;border:1px solid var(--line);border-radius:15px;padding:15px 15px 15px 17px;
+      margin-bottom:11px;overflow:hidden;
+    }
+    .kn-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);opacity:.75;}
+    .kn-card.warn{background:#fffafa;border-color:#fecaca;}
+    .kn-card.warn::before{background:#f87171;}
+    .kn-main{min-width:0;}
+    .kn-head{display:flex;align-items:flex-start;gap:9px;margin-bottom:7px;}
+    .kn-idx{
+      width:24px;height:24px;border-radius:7px;background:var(--accent-soft);color:var(--accent-ink);
+      font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:2px;
+      font-variant-numeric:tabular-nums;
+    }
+    .kn-title{font-size:14.5px;font-weight:700;line-height:1.45;color:var(--ink);letter-spacing:-.1px;}
+    .kn-title.warn{color:#9f1239;}
+    .kn-text{font-size:13px;line-height:1.9;color:#475569;}
+    .kn-fig{margin-top:12px;border-radius:12px;overflow:hidden;border:1px solid #eaf0f7;background:#f8fafc;}
+    .kn-fig img{width:100%;max-height:310px;object-fit:contain;background:#fff;display:block;cursor:zoom-in;}
+    .kn-fig figcaption{display:flex;gap:6px;font-size:10.5px;color:#7c8798;padding:8px 10px;line-height:1.65;background:#fbfdff;}
+    .kn-fig .fc-ico{color:var(--accent-ink);flex:0 0 auto;}
+    .kn-tip{display:flex;align-items:center;gap:6px;margin-top:11px;font-size:10.5px;color:var(--muted);background:#f8fafc;border:1px solid #edf2f8;border-radius:9px;padding:6px 9px;line-height:1.6;}
+    .kn-tip a{color:var(--accent-ink);text-decoration:underline;font-weight:600;}
+
+    /* 详情底部操作条 */
+    .detail-actions{
+      position:sticky;bottom:12px;z-index:20;margin-top:14px;padding:10px!important;border-radius:16px!important;
+      background:rgba(255,255,255,.9)!important;backdrop-filter:blur(12px);border:1px solid var(--line)!important;
+      box-shadow:0 10px 30px -22px rgba(15,23,42,.6);
+    }
+    @media (max-width:719px){.detail-actions{bottom:78px;}}
+    .done-row{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:9px;}
+    .done-row input{width:16px;height:16px;accent-color:var(--accent);}
+    .btn-primary{
+      flex:1;background:var(--accent-grad)!important;color:#fff;border:0;border-radius:11px!important;
+      padding:12px!important;font-size:14px!important;font-weight:700!important;
+      box-shadow:0 10px 22px -14px var(--accent);
+    }
+    .btn-ghost{background:#fff!important;border:1px solid var(--line)!important;border-radius:11px!important;color:var(--ink-2)!important;font-size:12.5px!important;padding:0 14px!important;}
+
+    /* 视频 / 动画 / 资源块 */
+    .video-item{display:flex;gap:11px;align-items:flex-start;border:1px solid var(--line);border-radius:13px;padding:11px;background:#fff;}
+    .video-ico{width:38px;height:38px;border-radius:10px;background:#eef6ff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:16px;flex:0 0 auto;}
+    .video-body{flex:1;min-width:0;}
+    .video-body .vt{font-size:13px;font-weight:650;color:var(--ink);line-height:1.45;}
+    .video-body .vs{font-size:10.5px;color:#2563eb;margin-top:2px;}
+    .video-body .vd{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6;}
+    .sim-note{font-size:11px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:9px 11px;line-height:1.7;}
+
+    /* ---------- 练习 ---------- */
+    #quizWrap .bg-white{border-radius:18px!important;}
+    .quiz-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+    .quiz-head h3{font-size:15px;font-weight:700;color:var(--ink);}
+    .quiz-count{font-size:11px;font-weight:700;color:var(--accent-ink);background:var(--accent-soft);border-radius:99px;padding:3px 10px;font-variant-numeric:tabular-nums;}
+    .quiz-prog{height:4px;border-radius:99px;background:#eef2f7;overflow:hidden;margin-bottom:14px;}
+    .quiz-prog i{display:block;height:100%;border-radius:99px;background:var(--accent-grad);transition:width .25s;}
+    .qtext{font-size:14px;font-weight:600;line-height:1.75;color:var(--ink);margin-bottom:12px;}
+    .qopt{
+      display:flex;align-items:flex-start;gap:9px;border:1.5px solid #e5eaf3!important;background:#fff;border-radius:12px!important;
+      padding:11px 12px!important;font-size:13.5px!important;line-height:1.65;color:var(--ink-2);cursor:pointer;transition:.15s;
+    }
+    .qopt:hover{border-color:var(--accent)!important;background:var(--accent-soft);}
+    .qopt .ob{
+      width:22px;height:22px;border-radius:7px;background:#f1f5f9;color:#64748b;font-size:11px;font-weight:800;
+      display:flex;align-items:center;justify-content:center;flex:0 0 auto;margin-top:1px;
+    }
+    .qopt .ot{flex:1;min-width:0;}
+    .qopt.correct{border-color:#22c55e!important;background:#f0fdf4!important;}
+    .qopt.correct .ob{background:#22c55e;color:#fff;}
+    .qopt.wrong{border-color:#f87171!important;background:#fef2f2!important;}
+    .qopt.wrong .ob{background:#f87171;color:#fff;}
+    .ans-card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px;}
+    .ans-src{font-size:10.5px;color:var(--faint);margin-bottom:2px;}
+    .kp-chip{display:inline-block;font-size:10px;font-weight:600;background:var(--accent-soft);color:var(--accent-ink);border-radius:99px;padding:2px 8px;}
+
+    /* 错题本 / 后台的通用小修 */
+    #wrongList > *{border-radius:15px!important;}
+    #view-admin .bg-white{border-radius:16px!important;}
+    #chapterStat, #learnStat{font-size:12px!important;}
+
+    /* ---------- 宽屏：知识卡图文并排 ---------- */
+    @media (min-width:760px){
+      .chapter-list{grid-template-columns:1fr 1fr;gap:12px;}
+      .chapter-list > .suggest-card{grid-column:1/-1;}
+      .kn-card.has-fig{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;align-items:start;}
+      .kn-card.has-fig .kn-main{grid-column:1;}
+      .kn-card.has-fig .kn-fig{grid-column:2;grid-row:1;margin-top:0;}
+      .kn-card.has-fig .kn-text{max-width:none;}
+      #dLessons{max-width:100%;}
+    }
+    @media (min-width:980px){
+      #app{padding-left:20px;padding-right:20px;}
+    }
+
+    @media print{
+      .study-hero,.app-header,#tabBar,#subjectBar,.detail-actions,.kn-fig{display:none!important;}
+      .kn-card{border:1px solid #ddd!important;box-shadow:none!important;}
+    }
+
+
+    .src-note{margin:0 0 12px;}
+    .src-note summary{list-style:none;cursor:pointer;font-size:10.5px;color:var(--faint);display:inline-flex;align-items:center;gap:4px;}
+    .src-note summary::-webkit-details-marker{display:none;}
+    .src-note summary::before{content:"ⓘ";color:#94a3b8;}
+    .src-note p{font-size:10.5px!important;color:var(--muted);line-height:1.7;margin-top:6px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:8px 10px;}
+
+    .chapter-card,.kn-card{min-width:0;}
+    .ch-sub{max-width:100%;}
+    #dLessons,#dLessons>*{min-width:0;}
+    .detail-actions{position:static!important;bottom:auto!important;margin-top:12px;}
+
+    @media (max-width:719px){
+      .app-header{position:static;margin:-16px -12px 12px;padding:8px 12px 9px;}
+      .brand-mark{width:30px;height:30px;border-radius:9px;font-size:14px;}
+      #appTitle{font-size:15.5px!important;}
+      .brand-sub{font-size:10px;}
+      #userInfo{display:none;}
+      #syncBadge{font-size:9.5px;padding:2px 7px;}
+      .logout-btn{width:28px;height:28px;font-size:12px;}
+      .hero-title{font-size:18px;}
+    }
+
+
+    .hero-main{position:relative;z-index:1;padding-right:80px;}
+    .hero-side{position:absolute;right:17px;top:17px;z-index:2;display:flex;flex-direction:column;align-items:center;gap:5px;}
+    .hero-side-t{display:none;}
+    .hero-steps{display:none;}
+
+    @media (min-width:760px){
+      .study-hero{display:grid;grid-template-columns:minmax(0,1fr) 210px;gap:6px 26px;padding:24px 26px 20px!important;}
+      .hero-main{padding-right:0;grid-column:1;}
+      .hero-side{position:relative;right:auto;top:auto;grid-column:2;grid-row:1;align-self:center;justify-self:center;gap:10px;}
+      .hero-ring{width:92px;height:92px;}
+      .hero-ring::before{inset:7px;}
+      .hero-ring b{font-size:26px;}
+      .hero-ring b::after{font-size:11px;}
+      .hero-side-t{display:block;font-size:10.5px;color:#8fa6c4;letter-spacing:.5px;}
+      .hero-steps{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.14);width:100%;}
+      .hero-steps span{display:flex;align-items:center;gap:8px;font-size:11.5px;color:#c3d2e6;}
+      .hero-steps i{font-style:normal;width:18px;height:18px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font-size:9.5px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+      .hero-title{font-size:24px;}
+      .hero-sub{font-size:13px;}
+      .hero-cta{max-width:380px;margin-top:18px;padding:12px 15px;}
+      .hero-stats{gap:30px;}
+      .hero-stat b{font-size:23px;}
+      .hero-warn{grid-column:1/-1;margin-top:8px;}
+    }
+    @media (min-width:760px){
+      .detail-hero::before{
+        content:attr(data-no);position:absolute;right:26px;bottom:-24px;z-index:0;
+        font-size:132px;line-height:1;font-weight:800;color:var(--accent);opacity:.055;letter-spacing:-4px;pointer-events:none;
+      }
+
+      
+      .kn-fig img{max-height:220px;}
+    }
+
+
+    /* ---------- 登录页 ---------- */
+    #loginPanel{min-height:calc(100vh - 32px);display:flex;align-items:center;justify-content:center;padding:20px 0 32px;}
+    .login-card{
+      width:100%;max-width:430px;background:#fff;border:1px solid var(--line);border-radius:24px;
+      padding:28px 26px 22px;box-shadow:0 30px 70px -46px rgba(15,23,42,.55),0 1px 2px rgba(15,23,42,.04);
+    }
+    .login-brand{display:flex;align-items:center;gap:12px;}
+    .login-mark{width:42px;height:42px;border-radius:13px;font-size:18px;}
+    .login-kicker{font-size:9px;letter-spacing:1.5px;color:#94a3b8;font-weight:800;}
+    .login-title{font-size:21px;font-weight:750;color:var(--ink);letter-spacing:-.4px;margin-top:2px;}
+    .login-sub{font-size:11.5px;color:var(--muted);line-height:1.75;margin-top:14px;}
+    .login-feats{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+    .login-feats span{font-size:9.5px;font-weight:600;color:var(--ink-2);background:#f6f9fd;border:1px solid #e9eff7;border-radius:99px;padding:3px 8px;}
+    .login-field{margin-top:14px;}
+    .login-field label{display:block;font-size:11px;font-weight:700;color:var(--ink-2);margin-bottom:5px;letter-spacing:.2px;}
+    .login-input{
+      width:100%;border:1.5px solid #dfe7f1;border-radius:12px;padding:11px 13px;font-size:14px;color:var(--ink);
+      outline:none;background:#fcfdff;transition:border-color .15s,box-shadow .15s;
+    }
+    .login-input:focus{border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.12);background:#fff;}
+    .login-btn{
+      width:100%;margin-top:16px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#fff;border:0;border-radius:12px;
+      padding:12px;font-size:14px;font-weight:700;box-shadow:0 14px 26px -16px rgba(37,99,235,.8);
+    }
+    .login-btn:active{transform:scale(.99);}
+    .login-demo{margin-top:14px;font-size:10.5px;color:var(--muted);}
+    .login-demo summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:4px;color:#94a3b8;}
+    .login-demo summary::-webkit-details-marker{display:none;}
+    .login-demo summary::before{content:"ⓘ";}
+    .login-demo div{margin-top:7px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:9px 11px;line-height:1.9;}
+    .login-foot{text-align:center;font-size:10px;color:#b0b9c6;margin-top:14px;}
+
+
+    .list-head{flex-wrap:wrap;}
+    .list-head h2{line-height:1.4;min-width:0;}
+    .page-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px;}
+    .page-head h2{font-size:16px;font-weight:750;color:var(--ink);line-height:1.3;}
+    .page-head p{font-size:11px;color:var(--muted);line-height:1.6;margin-top:2px;}
+    .btn-dark{
+      flex:0 0 auto;background:#0f172a;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:11px;font-weight:600;
+      box-shadow:0 8px 18px -14px rgba(15,23,42,.8);
+    }
+    .empty-state{text-align:center;padding:34px 18px 30px;}
+    .empty-ico{font-size:34px;line-height:1;}
+    .empty-t{font-size:15px;font-weight:700;color:var(--ink);margin-top:12px;}
+    .empty-d{font-size:11.5px;color:var(--muted);line-height:1.75;max-width:290px;margin:7px auto 0;}
+    .empty-btn{margin-top:14px;background:var(--accent-soft);color:var(--accent-ink);border:1px solid #d6ece9;border-radius:10px;padding:8px 14px;font-size:12px;font-weight:700;}
+
+
+    #loginPanel.hidden, #subjectBar.hidden, #tabBar.hidden{display:none!important;}
+    #quizWrap.hidden, #vTrain.hidden, #chapterDetail.hidden{display:none!important;}
+
+
+    .trap-group-t{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;}
+    .trap-group-t span{font-size:11px;font-weight:800;color:var(--ink-2);letter-spacing:.2px;}
+    .trap-group-t i{font-style:normal;font-size:9.5px;color:#94a3b8;background:#f8fafc;border:1px solid var(--line);border-radius:99px;padding:1px 7px;}
+    .trap-item{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:#fff;}
+    .trap-w,.trap-r{display:flex;gap:7px;align-items:flex-start;font-size:11.5px;line-height:1.7;}
+    .trap-w b,.trap-r b{flex:0 0 auto;font-size:9.5px;font-weight:800;border-radius:5px;padding:2px 5px;white-space:nowrap;margin-top:1px;}
+    .trap-w{color:#b91c1c;}
+    .trap-w b{background:#fee2e2;color:#b91c1c;}
+    .trap-r{color:#15803d;margin-top:7px;padding-top:7px;border-top:1px dashed #edf2f8;}
+    .trap-r b{background:#dcfce7;color:#15803d;}
+    .trap-why{font-size:10.5px;color:#94a3b8;line-height:1.65;margin-top:6px;padding-left:1px;}
+
+
+    @media (min-width:760px){
+      #dLessons{max-width:900px;margin-left:auto;margin-right:auto;}
+      .kn-text{font-size:13.5px;}
+      .kn-title{font-size:15px;}
+    }
+
+
+    @media (min-width:760px){
+      #subjectBar{max-width:620px;}
+      #tabBar{align-items:center;}
+    }
+
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800">
-<div id="app" class="max-w-3xl mx-auto px-3 py-4">
+<div id="app" class="max-w-3xl mx-auto px-3 py-4" data-subj="geo">
 
   <!-- ========== 登录 ========== -->
   <div id="loginPanel">
-    <div class="bg-white rounded-2xl p-6 shadow-sm mt-8">
-      <h1 class="text-xl font-bold text-blue-600 mb-1 text-center">高一文科学习中心</h1>
-      <p class="text-xs text-slate-400 text-center mb-6">地理 · 历史 · 道德与法治｜预习 · 动画讲解 · 错题查漏 · 学情分析</p>
-      <div class="space-y-4">
-        <div>
-          <label class="block text-sm mb-1">用户名</label>
-          <input id="inpUser" class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="student / admin / test">
+    <div class="login-card">
+      <div class="login-brand">
+        <div class="brand-mark login-mark">文</div>
+        <div class="min-w-0">
+          <div class="login-kicker">HIGH SCHOOL · LIBERAL ARTS</div>
+          <h1 class="login-title">高一文科学习中心</h1>
         </div>
+      </div>
+      <p class="login-sub">地理 · 历史 · 道德与法治，一个入口管三科。预习、图文精讲、动画演示、错题回炉都在这里。</p>
+      <div class="login-feats">
+        <span>📘 图文精讲</span><span>🎬 互动动画</span><span>✏️ 精选练习</span><span>📕 错题回炉</span>
+      </div>
+      <div class="login-field">
+        <label for="inpUser">用户名</label>
+        <input id="inpUser" class="login-input" placeholder="student / admin / test" autocomplete="username">
+      </div>
+      <div class="login-field">
+        <label for="inpPwd">密码</label>
+        <input id="inpPwd" type="password" class="login-input" placeholder="123456 / admin123" autocomplete="current-password">
+      </div>
+      <button onclick="login()" class="login-btn">登录并进入</button>
+      <div id="loginErr" class="text-red-500 text-sm hidden"></div>
+      <details class="login-demo">
+        <summary>演示账号（点开查看）</summary>
         <div>
-          <label class="block text-sm mb-1">密码</label>
-          <input id="inpPwd" type="password" class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="123456 / admin123">
+          学生：student / 123456<br>
+          管理员：admin / admin123<br>
+          测试账号：test / test123（功能同学生，数据只存本机、不入库）
         </div>
-        <button onclick="login()" class="w-full bg-blue-600 text-white py-2.5 rounded-lg font-medium active:bg-blue-700">登录</button>
-        <div id="loginErr" class="text-red-500 text-sm hidden"></div>
-      </div>
-      <div class="mt-5 text-xs text-slate-500 leading-relaxed border-t pt-3">
-        学生：student / 123456<br>
-        管理员：admin / admin123<br>
-        测试账号：test / test123（功能同学生，数据只存本机、不入库）
-      </div>
+      </details>
+      <p class="login-foot">建议 iPad 横屏或电脑浏览 · 学习记录自动保存</p>
     </div>
   </div>
 
   <!-- ========== 主界面 ========== -->
   <div id="mainPanel" class="hidden">
 
-    <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
-      <h1 id="appTitle" class="text-lg font-bold text-blue-600">高一文科</h1>
-      <div class="flex items-center gap-2 flex-wrap">
+    <div class="app-header flex justify-between items-center flex-wrap gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="brand-mark">文</div>
+        <div class="min-w-0">
+          <h1 id="appTitle" class="text-lg font-bold">高一文科学习中心</h1>
+          <div class="brand-sub" id="brandSub">地理 · 历史 · 道德与法治</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 flex-wrap">
         <span id="syncBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">仅本机</span>
         <span id="userInfo" class="text-xs text-slate-500"></span>
-        <button onclick="logout()" class="px-2.5 py-1 rounded bg-white border text-xs">退出</button>
+        <button onclick="logout()" title="退出登录" class="logout-btn">⏻</button>
       </div>
     </div>
 
@@ -143,10 +619,10 @@
     </div>
 
     <!-- 学科页签：三科共用一套框架，随时切换 -->
-    <div id="subjectBar" class="flex gap-2 mb-3 overflow-x-auto pb-1">
-      <button id="subj-geo" onclick="switchSubject('geo')" class="subj-btn px-3 py-1.5 rounded-full text-sm whitespace-nowrap border">🗺️ 地理</button>
-      <button id="subj-hist" onclick="switchSubject('hist')" class="subj-btn px-3 py-1.5 rounded-full text-sm whitespace-nowrap border">🏛️ 历史</button>
-      <button id="subj-pol" onclick="switchSubject('pol')" class="subj-btn px-3 py-1.5 rounded-full text-sm whitespace-nowrap border">🧭 道德与法治</button>
+    <div id="subjectBar" class="flex">
+      <button id="subj-geo" onclick="switchSubject('geo')" class="subj-btn on"><span class="subj-ico">🗺️</span><span>地理</span></button>
+      <button id="subj-hist" onclick="switchSubject('hist')" class="subj-btn"><span class="subj-ico">🏛️</span><span>历史</span></button>
+      <button id="subj-pol" onclick="switchSubject('pol')" class="subj-btn"><span class="subj-ico">🧭</span><span>政治</span></button>
     </div>
 
     <!-- ========== 学习中心 ========== -->
@@ -154,46 +630,58 @@
 
       <!-- 章节列表 -->
       <div id="chapterListWrap">
+        <div id="studyHero"></div>
         <div class="bg-white rounded-2xl p-4 mb-4">
-          <div class="flex justify-between items-center mb-1">
-            <h2 class="font-semibold" id="chListTitle">高一地理必修第一册 · 章节</h2>
-            <span class="text-xs text-slate-400" id="chListTerm">人教版 · 湖北</span>
+          <div class="list-head">
+            <h2 id="chListTitle">高一地理必修第一册 · 章节</h2>
+            <span class="term" id="chListTerm">人教版 · 湖北</span>
           </div>
-          <p class="text-xs text-slate-500 mb-1">每章含：知识精讲 + 交互动画 + 名师视频 + 精选练习</p>
-          <p class="text-[11px] text-slate-400 mb-3 leading-relaxed" id="chListSrc">题目来源：人教版必修第一册教材案例与活动题改编（每道题的出处写在解析里，未核实为真题的不冒充真题）；难度按湖北高一段考、合格考标准。</p>
-          <div class="space-y-2" id="chapterList"></div>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4">
-          <h2 class="font-semibold mb-2">🌐 通用学习资源</h2>
-          <div class="space-y-2" id="globalRes"></div>
-          <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">以上均为第三方平台，本站仅提供访问链接，版权归原平台。视频体积大、不复制到本站，避免影响加载。</p>
+          <p class="list-desc">每章一条完整学习路径：知识精讲 → 图文对照 → 交互动画 → 精选视频 → 随堂练习。学完一章，勾掉一章。</p>
+          <details class="src-note">
+            <summary>题目来源与难度说明</summary>
+            <p id="chListSrc">题目来源：人教版必修第一册教材案例与活动题改编（每道题的出处写在解析里，未核实为真题的不冒充真题）；难度按湖北高一段考、合格考标准。</p>
+          </details>
+          <div id="chapterList" class="chapter-list"></div>
         </div>
 
         <!-- 政治专用：易错提法对照表 -->
         <div class="bg-white rounded-2xl p-4 mb-4 hidden" id="trapCard">
-          <div class="flex justify-between items-start gap-2">
-            <h2 class="font-semibold">⚠️ 易错提法对照表</h2>
-            <span class="text-[11px] text-slate-400 shrink-0">政治专用 · 考前扫一遍</span>
+          <div class="sec-head">
+            <div class="sec-ico">⚠️</div>
+            <h3>易错提法对照表<span class="hint">政治专用 · 考前扫一遍，选择题和大题都能用</span></h3>
           </div>
-          <p class="text-xs text-slate-500 mt-1 leading-relaxed">左边是选择题、大题里最容易写错的说法，右边是教材标准表述。看到 ❌ 就说明这个坑你踩过。</p>
+          <p class="text-xs text-slate-500 mt-1 leading-relaxed">红色是选择题、大题里最容易写错的说法，绿色是教材标准表述。看到 ❌ 就说明这个坑你踩过。</p>
           <div id="trapBody" class="space-y-4 mt-3"></div>
         </div>
+        <div class="bg-white rounded-2xl p-4">
+          <div class="sec-head">
+            <div class="sec-ico">🌐</div>
+            <h3>通用学习资源<span class="hint">第三方平台官方入口，按学科配套整理</span></h3>
+          </div>
+          <div class="space-y-2" id="globalRes"></div>
+          <p class="text-[11px] text-slate-400 mt-3 leading-relaxed">以上均为第三方平台，本站仅提供访问链接，版权归原平台。视频体积大、不复制到本站，避免影响加载。</p>
+        </div>
+
       </div>
 
       <!-- 章节详情 -->
       <div id="chapterDetail" class="hidden">
-        <button onclick="backToList()" class="mb-3 text-sm text-blue-600">← 返回章节列表</button>
-        <div class="bg-white rounded-2xl p-4 mb-4">
-          <h2 class="text-lg font-bold text-slate-800" id="dTitle"></h2>
-          <p class="text-xs text-slate-500 mt-1" id="dSub"></p>
+        <div class="detail-hero">
+          <button onclick="backToList()" class="back-btn">← 章节列表</button>
+          <div class="dh-kicker" id="dKicker">GEOGRAPHY</div>
+          <h2 id="dTitle"></h2>
+          <p id="dSub"></p>
+          <div class="dh-chips" id="dChips"></div>
         </div>
 
         <!-- 知识讲解 -->
         <div class="bg-white rounded-2xl p-4 mb-4">
-          <h3 class="font-semibold mb-3 flex items-center gap-2">📘 知识精讲<span class="text-[11px] font-normal text-slate-400">（老师没讲透的，这里补）</span></h3>
-          <div id="dLessons" class="space-y-3"></div>
-          <div id="dFigs" class="space-y-3 mt-4"></div>
+          <div class="sec-head">
+            <div class="sec-ico">📘</div>
+            <h3>知识精讲<span class="hint">老师没讲透的，这里补；重点知识卡配示意图，图文对照着记</span></h3>
+          </div>
+          <div id="dLessons"></div>
+          <div class="text-[10.5px] text-slate-400 mt-1 leading-relaxed">示意图为本站按教材知识点绘制，非官方插图；想看课本原图，可到 <a class="text-slate-500 underline" href="https://basic.smartedu.cn/tchMaterial" target="_blank" rel="noopener noreferrer">国家中小学智慧教育平台 · 电子课本</a> 对照阅读。</div>
           <div class="mt-4 pt-4 border-t border-slate-100">
             <h4 class="font-semibold text-sm flex items-center gap-2 mb-1">🔎 拓展资源<span class="text-[11px] font-normal text-slate-400">（按本章知识点直达，点开就能用）</span></h4>
             <p class="text-[11px] text-slate-400 mb-2">都是公开网站，手机、iPad 都能开；看真实案例、真实地图，比只看课本插图记得牢。</p>
@@ -204,7 +692,10 @@
 
         <!-- 动画 -->
         <div class="bg-white rounded-2xl p-4 mb-4">
-          <h3 class="font-semibold mb-1 flex items-center gap-2">🎬 动画演示<span class="text-[11px] font-normal text-slate-400">（拖动参数，亲手试一遍）</span></h3>
+          <div class="sec-head">
+            <div class="sec-ico">🎬</div>
+            <h3>动画演示<span class="hint">拖动参数，亲手试一遍，比看十遍文字管用</span></h3>
+          </div>
           <p class="text-xs text-slate-500 mb-3" id="dSimTip"></p>
           <canvas id="simCanvas"></canvas>
           <div id="simCtrl" class="mt-3 space-y-2"></div>
@@ -213,19 +704,22 @@
 
         <!-- 视频 -->
         <div class="bg-white rounded-2xl p-4 mb-4">
-          <h3 class="font-semibold mb-3 flex items-center gap-2">▶️ 精选视频课<span class="text-[11px] font-normal text-slate-400">（外部链接，需联网）</span></h3>
+          <div class="sec-head">
+            <div class="sec-ico">▶️</div>
+            <h3>精选视频课<span class="hint">外部链接，需联网；按知识点顺序看，别一口气刷完</span></h3>
+          </div>
           <div id="dVideos" class="space-y-2"></div>
         </div>
 
         <!-- 完成 + 练习 -->
-        <div class="bg-white rounded-2xl p-4">
-          <label class="flex items-start gap-2 text-sm mb-3">
-            <input type="checkbox" id="doneChk" onchange="toggleDone()" class="mt-0.5">
+        <div class="bg-white rounded-2xl p-4 detail-actions">
+          <label class="done-row">
+            <input type="checkbox" id="doneChk" onchange="toggleDone()">
             <span>我已看完本节知识讲解和动画，做完练习</span>
           </label>
           <div class="flex gap-2">
-            <button onclick="startQuiz()" class="flex-1 bg-blue-600 text-white py-2.5 rounded-lg font-medium active:bg-blue-700">开始本节练习</button>
-            <button onclick="openAnim()" class="px-3 bg-slate-100 rounded-lg text-sm">再看动画</button>
+            <button onclick="startQuiz()" class="btn-primary">开始本节练习</button>
+            <button onclick="openAnim()" class="btn-ghost">再看动画</button>
           </div>
         </div>
       </div>
@@ -245,12 +739,15 @@
     <!-- ========== 错题本 ========== -->
     <div id="view-wrong" class="hidden">
       <div class="bg-white rounded-2xl p-4">
-        <div class="flex justify-between items-start gap-2">
-          <div>
-            <h2 class="font-semibold mb-1">❌ 我的错题本</h2>
-            <p class="text-xs text-slate-500">每题都要做对变式题才算“真掌握”，做对后自动打勾。</p>
+        <div class="page-head">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="sec-ico">📕</div>
+            <div class="min-w-0">
+              <h2>错题本</h2>
+              <p>做对变式题才算“真掌握”，做对后自动打勾。</p>
+            </div>
           </div>
-          <button onclick="buildSheet()" class="shrink-0 text-xs bg-slate-800 text-white px-3 py-2 rounded-lg">🖨️ 打印练习卷</button>
+          <button onclick="buildSheet()" class="btn-dark">🖨️ 打印练习卷</button>
         </div>
         <div id="wrongSummary" class="mt-3"></div>
         <div id="wrongList" class="space-y-2 mt-2"></div>
@@ -446,7 +943,7 @@ const POL_RES = [
 const GEO_CHAPTERS = [
 {
   id: "ch1",
-  figs: [{"src": "assets/figs/geo-ch1-layers.webp", "cap": "地球内部圈层（本站绘制示意图）：由外向内为地壳—地幔—外核（液态）—内核（固态）；上地幔顶部的软流层是岩浆主要发源地。"}, {"src": "assets/figs/geo-ch1-space.webp", "cap": "太阳系八大行星（示意图）：由近及远为水星、金星、地球、火星、木星、土星、天王星、海王星；木星、土星体积最大。"}],
+  figs: [{"src": "assets/figs/geo-ch1-layers.webp", "cap": "地球内部圈层（本站绘制示意图）：由外向内为地壳—地幔—外核（液态）—内核（固态）；上地幔顶部的软流层是岩浆主要发源地。", "at": 5}, {"src": "assets/figs/geo-ch1-space.webp", "cap": "太阳系八大行星（示意图）：由近及远为水星、金星、地球、火星、木星、土星、天王星、海王星；木星、土星体积最大。", "at": 0}],
   title: "第一章 宇宙中的地球",
   sub: "地球的宇宙环境 · 太阳对地球的影响 · 地球的历史 · 地球的圈层结构",
   sim: "layers",
@@ -505,7 +1002,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch2",
-  figs: [{"src": "assets/figs/geo-ch2-atmos.webp", "cap": "大气垂直分层（示意图）：对流层（天气现象集中）→平流层（臭氧层、民航飞行）→高层大气（电离层、极光）。"}, {"src": "assets/figs/geo-ch2-heat.webp", "cap": "大气受热过程（示意图）：太阳短波辐射→地面增温→地面长波辐射→大气逆辐射把热量还给地面，起保温作用。"}],
+  figs: [{"src": "assets/figs/geo-ch2-atmos.webp", "cap": "大气垂直分层（示意图）：对流层（天气现象集中）→平流层（臭氧层、民航飞行）→高层大气（电离层、极光）。", "at": 0}, {"src": "assets/figs/geo-ch2-heat.webp", "cap": "大气受热过程（示意图）：太阳短波辐射→地面增温→地面长波辐射→大气逆辐射把热量还给地面，起保温作用。", "at": 2}],
   title: "第二章 地球上的大气",
   sub: "大气的组成和垂直分层 · 大气受热过程 · 大气运动",
   sim: "heat",
@@ -561,7 +1058,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch3",
-  figs: [{"src": "assets/figs/geo-ch3-cycle.webp", "cap": "水循环（示意图）：蒸发—水汽输送—降水—地表径流—下渗—蒸腾。海陆间循环使陆地水不断更新，是最重要的循环。"}],
+  figs: [{"src": "assets/figs/geo-ch3-cycle.webp", "cap": "水循环（示意图）：蒸发—水汽输送—降水—地表径流—下渗—蒸腾。海陆间循环使陆地水不断更新，是最重要的循环。", "at": 0}],
   title: "第三章 地球上的水",
   sub: "水循环 · 海水的性质 · 海水的运动",
   sim: "water",
@@ -617,7 +1114,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch4",
-  figs: [{"src": "assets/figs/geo-ch4-contour.webp", "cap": "等高线地形图（示意图）：闭合圈中心为山峰；等高线向高处凸为山谷、向低处凸为山脊；两山峰之间为鞍部；等高线重合处为陡崖。"}],
+  figs: [{"src": "assets/figs/geo-ch4-contour.webp", "cap": "等高线地形图（示意图）：闭合圈中心为山峰；等高线向高处凸为山谷、向低处凸为山脊；两山峰之间为鞍部；等高线重合处为陡崖。", "at": 4}],
   title: "第四章 地貌",
   sub: "常见地貌类型 · 地貌的观察",
   sim: "contour",
@@ -672,7 +1169,7 @@ const GEO_CHAPTERS = [
 ,
 {
   id: "ch5",
-  figs: [{"src": "assets/figs/geo-ch5-soil.webp", "cap": "土壤剖面（示意图）：自下而上为母岩层—淀积层—淋溶层—腐殖质层；腐殖质层越厚，土壤越肥沃。"}],
+  figs: [{"src": "assets/figs/geo-ch5-soil.webp", "cap": "土壤剖面（示意图）：自下而上为母岩层—淀积层—淋溶层—腐殖质层；腐殖质层越厚，土壤越肥沃。", "at": 3}],
   title: "第五章 植被与土壤",
   sub: "植被 · 土壤",
   sim: "soil",
@@ -724,7 +1221,7 @@ const GEO_CHAPTERS = [
 ,
 {
   id: "ch6",
-  figs: [{"src": "assets/figs/geo-ch6-typhoon.webp", "cap": "台风结构（示意图）：中心台风眼无风少云，眼墙风雨最强，外围螺旋雨带一圈圈扫过；台风是强烈发展的热带气旋。"}],
+  figs: [{"src": "assets/figs/geo-ch6-typhoon.webp", "cap": "台风结构（示意图）：中心台风眼无风少云，眼墙风雨最强，外围螺旋雨带一圈圈扫过；台风是强烈发展的热带气旋。", "at": 0}],
   title: "第六章 自然灾害",
   sub: "气象灾害 · 地质灾害 · 防灾减灾 · 地理信息技术",
   sim: "flood",
@@ -782,7 +1279,7 @@ const GEO_CHAPTERS = [
 const HIST_CHAPTERS = [
  {
   "id": "h1",
-  figs: [{"src": "assets/figs/hist-h1-ding.webp", "cap": "后母戊鼎（示意图，非文物照片）：商代青铜礼器，器形厚重、纹饰繁复，是王权与等级制度的物化象征。"}],
+  figs: [{"src": "assets/figs/hist-h1-ding.webp", "cap": "后母戊鼎（示意图，非文物照片）：商代青铜礼器，器形厚重、纹饰繁复，是王权与等级制度的物化象征。", "at": 3}],
   "title": "第1课 中华文明起源与早期国家",
   "sub": "石器时代·私有制与国家·夏商周制度·史料实证",
   "sim": "timeline",
@@ -952,7 +1449,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h2",
-  figs: [{"src": "assets/figs/hist-h2-farm.webp", "cap": "铁犁牛耕（示意图）：战国时期铁农具与牛耕推广，私田大量开垦，井田制瓦解，成为变法与百家争鸣的经济根源。"}],
+  figs: [{"src": "assets/figs/hist-h2-farm.webp", "cap": "铁犁牛耕（示意图）：战国时期铁农具与牛耕推广，私田大量开垦，井田制瓦解，成为变法与百家争鸣的经济根源。", "at": 1}],
   "title": "第2课 诸侯纷争与变法运动",
   "sub": "春秋战国·铁犁牛耕·商鞅变法·百家争鸣",
   "sim": "timeline",
@@ -1107,7 +1604,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h3",
-  figs: [{"src": "assets/figs/hist-h3-terra.webp", "cap": "秦始皇陵兵马俑（示意图）：规模宏大的地下军阵，反映秦统一后的军事力量与专制皇权的动员能力。"}],
+  figs: [{"src": "assets/figs/hist-h3-terra.webp", "cap": "秦始皇陵兵马俑（示意图）：规模宏大的地下军阵，反映秦统一后的军事力量与专制皇权的动员能力。", "at": 0}],
   "title": "第3课 秦统一多民族封建国家的建立",
   "sub": "统一条件·中央集权制度·暴政与速亡",
   "sim": "timeline",
@@ -1257,7 +1754,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h4",
-  figs: [{"src": "assets/figs/hist-h4-zhangqian.webp", "cap": "张骞出使西域（示意图）：张骞“凿空”，开通丝绸之路；前60年设西域都护府，西域正式归属中央政权管辖。"}],
+  figs: [{"src": "assets/figs/hist-h4-zhangqian.webp", "cap": "张骞出使西域（示意图）：张骞“凿空”，开通丝绸之路；前60年设西域都护府，西域正式归属中央政权管辖。", "at": 3}],
   "title": "第4课 西汉与东汉——统一多民族封建国家的巩固",
   "sub": "文景之治·汉武帝大一统·东汉兴衰·丝绸之路",
   "sim": "timeline",
@@ -1417,7 +1914,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h5",
-  figs: [{"src": "assets/figs/hist-h5-sancai.webp", "cap": "唐三彩骆驼载乐俑（示意图）：胡人乐手、骆驼与丝路意象，直观呈现唐代民族交融与中外交流的盛况。"}],
+  figs: [{"src": "assets/figs/hist-h5-sancai.webp", "cap": "唐三彩骆驼载乐俑（示意图）：胡人乐手、骆驼与丝路意象，直观呈现唐代民族交融与中外交流的盛况。", "at": 4}],
   "title": "第5—6课 三国两晋南北朝与隋唐盛世",
   "sub": "政权更迭·民族交融·隋统一·贞观开元·安史之乱",
   "sim": "timeline",
@@ -1587,7 +2084,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h6",
-  figs: [{"src": "assets/figs/hist-h6-keju.webp", "cap": "唐代科举考场（示意图）：以考试选官取代门第推荐，扩大统治基础，把选官权收归中央。"}],
+  figs: [{"src": "assets/figs/hist-h6-keju.webp", "cap": "唐代科举考场（示意图）：以考试选官取代门第推荐，扩大统治基础，把选官权收归中央。", "at": 1}],
   "title": "第7课 隋唐制度的变化与创新",
   "sub": "三省六部·科举制·租庸调与两税法·府兵到募兵",
   "sim": "timeline",
@@ -1742,7 +2239,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h7",
-  figs: [{"src": "assets/figs/hist-h7-qingming.webp", "cap": "《清明上河图》虹桥（示意图）：北宋汴京商铺、酒旗、舟船密集，直观呈现商品经济繁荣与城市生活。"}],
+  figs: [{"src": "assets/figs/hist-h7-qingming.webp", "cap": "《清明上河图》虹桥（示意图）：北宋汴京商铺、酒旗、舟船密集，直观呈现商品经济繁荣与城市生活。", "at": 3}],
   "title": "第9—11课 辽宋夏金元",
   "sub": "宋初集权·王安石变法·辽夏金元·行省制·宋元经济文化",
   "sim": "timeline",
@@ -1898,7 +2395,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h8",
-  figs: [{"src": "assets/figs/hist-h8-gugong.webp", "cap": "故宫太和殿（示意图）：明清皇权礼制建筑的最高等级，配合内阁、军机处，构成君主专制强化的空间象征。"}],
+  figs: [{"src": "assets/figs/hist-h8-gugong.webp", "cap": "故宫太和殿（示意图）：明清皇权礼制建筑的最高等级，配合内阁、军机处，构成君主专制强化的空间象征。", "at": 0}],
   "title": "第12—14课 明清君主专制与疆域巩固",
   "sub": "废丞相设内阁·军机处·统一多民族国家·闭关锁国·明清经济文化",
   "sim": "timeline",
@@ -2056,7 +2553,7 @@ const HIST_CHAPTERS = [
 const POL_CHAPTERS = [
  {
   "id": "p1",
-  figs: [{"src": "assets/figs/pol-p1-manifesto.webp", "cap": "《共产党宣言》封面（示意）：1848年发表，标志科学社会主义诞生；两大理论基石是唯物史观和剩余价值学说。"}],
+  figs: [{"src": "assets/figs/pol-p1-manifesto.webp", "cap": "《共产党宣言》封面（示意）：1848年发表，标志科学社会主义诞生；两大理论基石是唯物史观和剩余价值学说。", "at": 4}],
   "title": "第一课 社会主义从空想到科学、从理论到实践的发展",
   "sub": "社会形态演进·空想社会主义·科学社会主义诞生·十月革命",
   "sim": "socstages",
@@ -2208,7 +2705,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p2",
-  figs: [{"src": "assets/figs/pol-p2-boat.webp", "cap": "嘉兴南湖红船（示意）：中共一大在上海开幕、转至嘉兴南湖续会，中国革命从此有了坚强领导核心。"}],
+  figs: [{"src": "assets/figs/pol-p2-boat.webp", "cap": "嘉兴南湖红船（示意）：中共一大在上海开幕、转至嘉兴南湖续会，中国革命从此有了坚强领导核心。", "at": 2}],
   "title": "第二课 只有社会主义才能救中国",
   "sub": "近代国情·新民主主义革命·社会主义改造·制度确立",
   "sim": "timeline",
@@ -2368,7 +2865,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p3",
-  figs: [{"src": "assets/figs/pol-p3-shenzhen.webp", "cap": "深圳与“拓荒牛”（示意）：改革开放经济特区的代表，印证“改革是社会主义制度的自我完善和发展”。"}],
+  figs: [{"src": "assets/figs/pol-p3-shenzhen.webp", "cap": "深圳与“拓荒牛”（示意）：改革开放经济特区的代表，印证“改革是社会主义制度的自我完善和发展”。", "at": 1}],
   "title": "第三课 只有中国特色社会主义才能发展中国",
   "sub": "十一届三中全会·改革开放·理论体系·四个自信",
   "sim": "timeline",
@@ -2533,7 +3030,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p4",
-  figs: [{"src": "assets/figs/pol-p4-timeline.webp", "cap": "“两步走”战略安排（示意）：2020年全面建成小康社会，2035年基本实现现代化，本世纪中叶建成社会主义现代化强国。"}],
+  figs: [{"src": "assets/figs/pol-p4-timeline.webp", "cap": "“两步走”战略安排（示意）：2020年全面建成小康社会，2035年基本实现现代化，本世纪中叶建成社会主义现代化强国。", "at": 2}],
   "title": "第四课 只有坚持和发展中国特色社会主义才能实现中华民族伟大复兴",
   "sub": "新时代·主要矛盾·中国梦·两步走·新发展理念",
   "sim": "timeline",
@@ -6673,8 +7170,8 @@ async function applySignedIn(m) {
   const isAdmin = m.role === "admin";
   document.getElementById("loginPanel").classList.add("hidden");
   document.getElementById("mainPanel").classList.remove("hidden");
-  document.getElementById("userInfo").innerText = m.username + "（" + (isAdmin ? "管理员" : (isTestUser ? "测试账号 · 仅本机" : "学生")) + "）";
-  document.getElementById("appTitle").innerText = isAdmin ? "高一文科 · 学情后台" : "高一文科 · " + SUBJECTS[curSubject].name;
+  document.getElementById("userInfo").innerText = m.username + (isAdmin ? "（管理员）" : (isTestUser ? "" : "（学生）"));
+  document.getElementById("appTitle").innerText = isAdmin ? "高一文科 · 学情后台" : "高一文科学习中心";
   // 管理员只看学情后台，学生看学习中心 + 错题本
   document.getElementById("tab-admin").classList.toggle("hidden", !isAdmin);
   document.getElementById("tab-study").classList.toggle("hidden", isAdmin);
@@ -6683,8 +7180,7 @@ async function applySignedIn(m) {
   document.getElementById("tabBar").classList.toggle("hidden", isAdmin);
   document.getElementById("subjectBar").classList.toggle("hidden", isAdmin);
 
-  await syncOnLogin();
-
+  // 先出界面，再等云端同步：网络慢时不至于停在空白页
   if (isAdmin) {
     switchTab("admin");
   } else {
@@ -6694,6 +7190,17 @@ async function applySignedIn(m) {
     renderGlobalRes();
     renderWrongList();
     switchTab("study");
+  }
+
+  await syncOnLogin();
+
+  if (isAdmin) {
+    renderAdmin();
+    renderLearnStat();
+  } else {
+    renderChapterList();
+    renderGlobalRes();
+    renderWrongList();
   }
 }
 
@@ -6766,12 +7273,12 @@ function renderTraps() {
   if (!w) return;
   w.innerHTML = POL_TRAPS.map(g => `
     <div>
-      <div class="text-[11px] font-semibold text-slate-500 mb-1.5">${g.unit}</div>
+      <div class="trap-group-t"><span>${g.unit}</span><i>${g.items.length} 条</i></div>
       <div class="space-y-2">
-        ${g.items.map(t => `<div class="border border-slate-200 rounded-lg p-2.5">
-          <div class="text-xs text-rose-600 leading-relaxed"><b>❌ 常错：</b>${t.w}</div>
-          <div class="text-xs text-green-700 leading-relaxed mt-1"><b>✅ 正确：</b>${t.r}</div>
-          <div class="text-[11px] text-slate-500 leading-relaxed mt-1">为什么：${t.why}</div>
+        ${g.items.map(t => `<div class="trap-item">
+          <div class="trap-w"><b>❌ 常错</b><span>${t.w}</span></div>
+          <div class="trap-r"><b>✅ 正确</b><span>${t.r}</span></div>
+          <div class="trap-why">为什么：${t.why}</div>
         </div>`).join("")}
       </div>
     </div>`).join("");
@@ -6779,12 +7286,12 @@ function renderTraps() {
 
 function syncSubjectUI() {
   const sub = SUBJECTS[curSubject];
+  const app = document.getElementById("app");
+  if (app) app.dataset.subj = curSubject;
   ["geo", "hist", "pol"].forEach(k => {
     const b = document.getElementById("subj-" + k);
     if (!b) return;
-    const on = k === curSubject;
-    b.className = "subj-btn px-3 py-1.5 rounded-full text-sm whitespace-nowrap border " +
-      (on ? "bg-slate-800 text-white border-slate-800" : "bg-white text-slate-600 border-slate-200");
+    b.className = "subj-btn" + (k === curSubject ? " on" : "");
   });
   const t = document.getElementById("chListTitle");
   if (t) t.innerText = sub.title;
@@ -6794,8 +7301,8 @@ function syncSubjectUI() {
   if (src) src.innerText = sub.src;
   const trap = document.getElementById("trapCard");
   if (trap) trap.classList.toggle("hidden", curSubject !== "pol");
-  const at = document.getElementById("appTitle");
-  if (at && currentUser && currentUser.role !== "admin") at.innerText = "高一文科 · " + sub.name;
+  const bs = document.getElementById("brandSub");
+  if (bs) bs.innerText = sub.name + " · 学习中心";
 }
 
 function switchTab(tab) {
@@ -6804,11 +7311,15 @@ function switchTab(tab) {
   ["study", "wrong", "admin"].forEach(t => {
     document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
     const b = document.getElementById("tab-" + t);
-    b.classList.toggle("bg-blue-600", t === tab);
-    b.classList.toggle("text-white", t === tab);
-    b.classList.toggle("bg-white", t !== tab);
+    b.classList.toggle("active", t === tab);
   });
   if (tab !== "study") stopSim();
+  const sb = document.getElementById("subjectBar");
+  if (sb && currentUser && currentUser.role !== "admin") sb.classList.toggle("hidden", tab !== "study");
+  const bs = document.getElementById("brandSub");
+  if (bs && currentUser && currentUser.role !== "admin") {
+    bs.innerText = tab === "study" ? SUBJECTS[curSubject].name + " · 学习中心" : "地理 · 历史 · 道德与法治";
+  }
   if (tab === "admin") { renderAdmin(); renderLearnStat(); }
   if (tab === "wrong") renderWrongList();
 }
@@ -6819,60 +7330,96 @@ function switchTab(tab) {
 function renderGlobalRes() {
   const w = document.getElementById("globalRes");
   w.innerHTML = SUBJECTS[curSubject].res.map(r => `
-    <a href="${r.u}" target="_blank" rel="noopener noreferrer" class="block border rounded-xl p-3 active:bg-slate-50">
-      <div class="text-sm font-medium text-slate-800">${r.t}</div>
-      <div class="text-[11px] text-blue-600 mt-0.5">${r.s} ↗</div>
-      <div class="text-xs text-slate-500 mt-1">${r.d}</div>
+    <a href="${r.u}" target="_blank" rel="noopener noreferrer" class="res-item">
+      <div class="rt">${r.t}</div>
+      <div class="rs">${r.s} ↗</div>
+      <div class="rd">${r.d}</div>
     </a>`).join("");
 }
 
 function renderChapterList() {
   const wrap = document.getElementById("chapterList");
-  wrap.innerHTML = "";
-  wrap.innerHTML = suggestHtml();
+  const hero = document.getElementById("studyHero");
+  const total = chapters.length;
+  let doneN = 0, partial = 0, statTotal = 0, statCorrect = 0;
   chapters.forEach(ch => {
+    const lr = data.learn[ch.id] || { seconds: 0, done: false };
+    const rec = data.records[ch.id] || { total: 0, correct: 0 };
+    if (lr.done) doneN++; else if (lr.seconds > 0) partial++;
+    statTotal += rec.total; statCorrect += rec.correct;
+  });
+  const pct = Math.min(100, Math.round((doneN + partial * 0.35) / Math.max(1, total) * 100));
+  const avgRate = statTotal ? Math.round(statCorrect / statTotal * 100) : 0;
+  const nextCh = chapters.find(c => !(data.learn[c.id] && data.learn[c.id].done)) || chapters[0];
+  const weakId = Object.keys(data.wrongs.filter(w => !w.mastered).reduce((m, w) => {
+    m[w.chId] = (m[w.chId] || 0) + w.count; return m;
+  }, {})).sort((a, b) => {
+    const A = data.wrongs.filter(w => !w.mastered && w.chId === a).reduce((n, w) => n + w.count, 0);
+    const B = data.wrongs.filter(w => !w.mastered && w.chId === b).reduce((n, w) => n + w.count, 0);
+    return B - A;
+  })[0];
+  const weak = weakId ? chapters.find(c => c.id === weakId) : null;
+  const sub = SUBJECTS[curSubject];
+  const kickerMap = { geo: "GEOGRAPHY · 必修第一册", hist: "HISTORY · 中外历史纲要（上）", pol: "POLITICS · 必修 1" };
+
+  if (hero) hero.innerHTML = `
+    <div class="study-hero">
+      <div class="hero-main">
+        <div class="hero-kicker">${kickerMap[curSubject] || ""}</div>
+        <div class="hero-title">${doneN === total ? "回炉薄弱章，把正确率提上来" : nextCh.title}</div>
+        <div class="hero-sub">${doneN === total ? "全部章节已预习完，下一步按错题定位薄弱点" : "本章 " + nextCh.lessons.length + " 张知识卡 · 先看图再拖动画 · 最后 " + nextCh.questions.length + " 道题检验"}</div>
+        <div class="hero-stats">
+          <div class="hero-stat"><b>${doneN}<i class="text-[11px] font-semibold text-[#8fa6c4] not-italic">/${total}</i></b><span>已预习章节</span></div>
+          <div class="hero-stat"><b>${avgRate || "—"}<i class="text-[11px] font-semibold text-[#8fa6c4] not-italic">${statTotal ? "%" : ""}</i></b><span>练习正确率</span></div>
+          <div class="hero-stat"><b>${chapters.reduce((n, c) => n + c.lessons.length, 0)}</b><span>知识卡</span></div>
+        </div>
+        <button onclick="openChapter('${nextCh.id}')" class="hero-cta">继续学习 · 第 ${chapters.indexOf(nextCh) + 1} 章<span>开始 →</span></button>
+      </div>
+      <div class="hero-side">
+        <div class="hero-ring" style="--p:${pct}"><b>${pct}</b></div>
+        <div class="hero-side-t">本章完成度</div>
+        <div class="hero-steps">
+          <span><i>1</i>图文精讲</span>
+          <span><i>2</i>动画演示</span>
+          <span><i>3</i>随堂练习</span>
+        </div>
+      </div>
+      ${weak ? `<div class="hero-warn">⚠️ 错题最集中在「${weak.title}」，建议先补这一章 <button onclick="openChapter('${weak.id}')" class="underline font-bold text-[#fcd34d]">去补 →</button></div>` : ""}
+    </div>`;
+
+  wrap.innerHTML = chapters.map((ch, i) => {
     const rec = data.records[ch.id] || { total: 0, correct: 0 };
     const rate = rec.total ? Math.round(rec.correct / rec.total * 100) : 0;
     const lr = data.learn[ch.id] || { seconds: 0, done: false };
-    let tags = "";
-    if (lr.done) tags += `<span class="text-[11px] px-1.5 py-0.5 rounded bg-green-100 text-green-700">已预习</span>`;
-    else if (lr.seconds > 0) tags += `<span class="text-[11px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-700">学习中</span>`;
-    if (rec.total) tags += `<span class="text-[11px] px-1.5 py-0.5 rounded ${rate >= 70 ? 'bg-green-100 text-green-700' : 'bg-rose-100 text-rose-700'} ml-1">正确率 ${rate}%</span>`;
-    if (!tags) tags = `<span class="text-[11px] text-slate-400">未开始</span>`;
-    wrap.innerHTML += `
-      <div onclick="openChapter('${ch.id}')" class="border border-slate-200 rounded-xl p-3 cursor-pointer active:bg-slate-50">
-        <div class="flex justify-between items-start gap-2">
-          <span class="font-medium text-sm">${ch.title}</span>
-          <span class="shrink-0">${tags}</span>
+    let status = `<span class="ch-status todo">未开始</span>`;
+    if (lr.done) status = `<span class="ch-status done">✓ 已预习</span>`;
+    else if (lr.seconds > 0) status = `<span class="ch-status doing">学习中</span>`;
+    const rateChip = rec.total ? `<span class="ch-status rate">正确率 ${rate}%</span>` : "";
+    let pctCh = lr.done ? 100 : (rec.total ? Math.min(85, 20 + rate * 0.6) : (lr.seconds > 0 ? 35 : 0));
+    pctCh = Math.round(pctCh);
+    const cover = (ch.figs && ch.figs[0] && ch.figs[0].src) || "";
+    return `
+      <div onclick="openChapter('${ch.id}')" class="chapter-card">
+        <div class="ch-row">
+          <div class="ch-thumb">
+            ${cover ? `<img src="${cover}" alt="${ch.title}" loading="lazy">` : ""}
+            <span class="ch-num">${String(i + 1).padStart(2, "0")}</span>
+          </div>
+          <div class="ch-main">
+            <div class="ch-top">
+              <div class="ch-title">${ch.title}</div>
+              <div class="flex flex-col items-end gap-1">${status}${rateChip}</div>
+            </div>
+            <div class="ch-sub">${ch.sub}</div>
+            <div class="ch-bar"><i style="width:${pctCh}%"></i></div>
+            <div class="ch-meta">
+              <span class="l">${ch.lessons.length} 知识卡 · ${ch.questions.length} 题 · ${ch.videos.length} 视频</span>
+              <span class="ch-go">${lr.done ? "复习" : (lr.seconds > 0 ? "继续" : "开始")}</span>
+            </div>
+          </div>
         </div>
-        <div class="text-[11px] text-slate-500 mt-1">${ch.sub}</div>
-        <div class="text-[11px] text-slate-400 mt-1">📘 ${ch.lessons.length} 个知识卡 · 🔎 ${(ch.sims || []).length} 个资源 · 🎬 1 个动画 · ▶️ ${ch.videos.length} 个视频 · ✏️ ${ch.questions.length} 道精选题</div>
       </div>`;
-  });
-}
-
-/* ---------- 学习建议（基于错题与预习情况） ---------- */
-function suggestHtml() {
-  const wrongByCh = {};
-  data.wrongs.filter(w => !w.mastered).forEach(w => { wrongByCh[w.chId] = (wrongByCh[w.chId] || 0) + w.count; });
-  const weakId = Object.keys(wrongByCh).sort((a, b) => wrongByCh[b] - wrongByCh[a])[0];
-  const weak = chapters.find(c => c.id === weakId);
-  if (weak) {
-    return `<div class="suggest-card border-l-4 border-amber-400 bg-amber-50 rounded-r-xl p-3 mb-2">
-      <div class="text-sm font-medium text-amber-800">💡 今天先补这块</div>
-      <div class="text-xs text-amber-700 mt-1 leading-relaxed">错题最集中在「${weak.title}」（累计 ${wrongByCh[weakId]} 次）。建议顺序：先看讲解 → 拖动画自己试一遍 → 再做这节的题。</div>
-      <div class="text-[10px] text-amber-600/80 mt-1">依据：把未掌握错题按章节次数求和，取最大的那一章（纯规则统计，非模型推测）。</div>
-      <button onclick="openChapter('${weak.id}')" class="mt-2 text-xs bg-amber-600 text-white px-3 py-1 rounded-lg">去补这一章 →</button>
-    </div>`;
-  }
-  const nextCh = chapters.find(c => !(data.learn[c.id] && data.learn[c.id].done));
-  if (nextCh) {
-    return `<div class="suggest-card border-l-4 border-blue-400 bg-blue-50 rounded-r-xl p-3 mb-2">
-      <div class="text-sm font-medium text-blue-800">📌 预习从这里开始</div>
-      <div class="text-xs text-blue-700 mt-1 leading-relaxed">下一步建议学「${nextCh.title}」，这章你还没标完成预习。</div>
-    </div>`;
-  }
-  return "";
+  }).join("");
 }
 
 /* =========================================================
@@ -6885,17 +7432,18 @@ function renderChapterSims() {
   if (!w) return;
   const sims = (currentChapter && currentChapter.sims) || [];
   w.innerHTML = sims.length ? sims.map(sm => `
-    <a href="${sm.u}" target="_blank" rel="noopener noreferrer" class="block border border-slate-200 rounded-xl p-3 active:bg-slate-50">
+    <a href="${sm.u}" target="_blank" rel="noopener noreferrer" class="res-item">
       <div class="flex justify-between items-start gap-2">
-        <div class="text-sm font-medium text-slate-800">${sm.t}</div>
+        <div class="rt">${sm.t}</div>
         <span class="shrink-0 text-[10px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">${sm.s} ↗</span>
       </div>
-      <div class="text-[11px] text-slate-600 mt-1"><b class="text-slate-700">对应知识点：</b>${sm.kp}</div>
-      ${sm.screen ? `<div class="text-[11px] text-slate-400 mt-0.5">${sm.screen.indexOf("→") > -1 ? "进页面后依次点：" + sm.screen : "进页面后点「" + sm.screen + "」屏"}</div>` : ""}
-      <div class="text-xs text-slate-600 mt-1 leading-relaxed">${sm.tip}</div>
+      <div class="rk"><b>对应知识点：</b>${sm.kp}</div>
+      ${sm.screen ? `<div class="text-[10.5px] text-slate-400 mt-1">${sm.screen.indexOf("→") > -1 ? "进页面后依次点：" + sm.screen : "进页面后点「" + sm.screen + "」屏"}</div>` : ""}
+      <div class="rd">${sm.tip}</div>
     </a>`).join("")
     : `<div class="text-xs text-slate-500">本章暂无配套仿真，先用下面的动画演示。</div>`;
   if (note) {
+    note.className = "sim-note mt-2";
     if (currentChapter && currentChapter.simNote) { note.innerText = currentChapter.simNote; note.classList.remove("hidden"); }
     else { note.innerText = ""; note.classList.add("hidden"); }
   }
@@ -6907,33 +7455,55 @@ function openChapter(cid) {
   document.getElementById("chapterDetail").classList.remove("hidden");
   document.getElementById("quizWrap").classList.add("hidden");
 
+  const kickerMap = { geo: "GEOGRAPHY · 必修第一册", hist: "HISTORY · 中外历史纲要（上）", pol: "POLITICS · 必修 1" };
+  document.getElementById("dKicker").innerText = kickerMap[curSubject] || "";
   document.getElementById("dTitle").innerText = currentChapter.title;
   document.getElementById("dSub").innerText = currentChapter.sub;
   document.getElementById("dSimTip").innerText = currentChapter.simTip;
+  const idx = chapters.indexOf(currentChapter);
+  const heroEl = document.querySelector(".detail-hero");
+  if (heroEl) heroEl.dataset.no = String(idx + 1).padStart(2, "0");
+  document.getElementById("dChips").innerHTML = `
+    <span class="dh-chip">第 <b>${idx + 1}</b> 章</span>
+    <span class="dh-chip">📘 <b>${currentChapter.lessons.length}</b> 张知识卡</span>
+    <span class="dh-chip">✏️ <b>${currentChapter.questions.length}</b> 道精选题</span>
+    <span class="dh-chip">🎬 交互动画</span>
+    <span class="dh-chip">▶️ <b>${currentChapter.videos.length}</b> 个视频</span>`;
 
   const figs = currentChapter.figs || [];
-  document.getElementById("dFigs").innerHTML = figs.map(f => `
-    <figure class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
-      <img src="${f.src}" alt="${f.cap}" loading="lazy" onclick="window.open(this.src,'_blank')" class="w-full h-auto max-h-[60vh] object-contain bg-white cursor-zoom-in block mx-auto">
-      <figcaption class="text-[11px] text-slate-500 leading-relaxed px-3 py-2">🖼️ ${f.cap}</figcaption>
-    </figure>`).join("") + (figs.length ? `
-    <div class="text-[11px] text-slate-500 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 leading-relaxed">
-      📕 想看教材原图/完整讲义：<a href="https://basic.smartedu.cn/tchMaterial" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">国家中小学智慧教育平台 · 电子课本（PDF）↗</a>，站内切到对应学科、册次即可在线阅读或下载；图片可点开看大图。
-    </div>` : "");
-
-  document.getElementById("dLessons").innerHTML = currentChapter.lessons.map((l, i) => `
-    <div class="border-l-4 ${l.h.startsWith('⚠️') ? 'border-rose-400 bg-rose-50' : 'border-blue-400 bg-slate-50'} rounded-r-lg p-3">
-      <div class="font-medium text-sm mb-1">${/^\d+(\.|、)/.test(l.h) ? l.h : (i + 1) + ". " + l.h}</div>
-      <div class="text-sm text-slate-600 leading-relaxed">${l.p}</div>
-    </div>`).join("");
+  document.getElementById("dLessons").innerHTML = currentChapter.lessons.map((l, i) => {
+    const warn = l.h.startsWith("⚠️");
+    const title = l.h.replace(/^\d+[.、]\s*/, "");
+    const fig = figs.find(f => f && f.at === i);
+    const figHtml = fig ? `
+      <figure class="kn-fig">
+        <img src="${fig.src}" alt="${fig.cap}" loading="lazy" onclick="window.open(this.src,'_blank')">
+        <figcaption><span class="fc-ico">🖼️</span><span>${fig.cap}</span></figcaption>
+      </figure>` : "";
+    return `
+      <div class="kn-card ${warn ? "warn has-fig" : (fig ? "has-fig" : "")}">
+        <div class="kn-main">
+          <div class="kn-head">
+            <span class="kn-idx">${String(i + 1).padStart(2, "0")}</span>
+            <div class="kn-title ${warn ? "warn" : ""}">${title}</div>
+          </div>
+          <div class="kn-text">${l.p}</div>
+          ${fig ? `<div class="kn-tip"><span>💡</span><span>先在图中找到「${fig.cap.split("（")[0]}」的关键部位，再回到文字对一遍。</span></div>` : ""}
+        </div>
+        ${figHtml}
+      </div>`;
+  }).join("");
 
   renderChapterSims();
 
   document.getElementById("dVideos").innerHTML = currentChapter.videos.map(v => `
-    <a href="${v.u}" target="_blank" rel="noopener noreferrer" class="block border rounded-xl p-3 active:bg-slate-50">
-      <div class="text-sm font-medium">${v.t}</div>
-      <div class="text-[11px] text-blue-600 mt-0.5">${v.s} ↗</div>
-      <div class="text-xs text-slate-500 mt-1">${v.d}</div>
+    <a href="${v.u}" target="_blank" rel="noopener noreferrer" class="video-item">
+      <div class="video-ico">▶</div>
+      <div class="video-body">
+        <div class="vt">${v.t}</div>
+        <div class="vs">${v.s} ↗</div>
+        <div class="vd">${v.d}</div>
+      </div>
     </a>`).join("");
 
   const lr = data.learn[cid] || { seconds: 0, done: false };
@@ -6994,10 +7564,11 @@ function renderQuiz() {
   const q = currentChapter.questions[qIndex];
   const box = document.getElementById("quizBox");
   box.innerHTML = `
-    <div class="text-xs text-slate-400 mb-1">第 ${qIndex + 1} / ${currentChapter.questions.length} 题</div>
-    <p class="font-medium mb-3 text-sm">${qbody(q)}</p>
+    <div class="quiz-head"><span class="text-[11px] text-slate-400 font-medium">答题进度</span><span class="quiz-count">${qIndex + 1} / ${currentChapter.questions.length}</span></div>
+    <div class="quiz-prog"><i style="width:${Math.round(qIndex / currentChapter.questions.length * 100)}%"></i></div>
+    <div class="qtext">${qbody(q)}</div>
     <div class="options space-y-2 mb-3">
-      ${q.options.map((o, i) => `<div onclick="answer(${i})" class="border rounded-lg p-2.5 text-sm cursor-pointer active:bg-slate-100">${String.fromCharCode(65 + i)}. ${o}</div>`).join("")}
+      ${q.options.map((o, i) => `<div onclick="answer(${i})" class="qopt"><span class="ob">${String.fromCharCode(65 + i)}</span><span class="ot">${o}</span></div>`).join("")}
     </div>
     <div id="ansTip" class="hidden"></div>`;
 }
@@ -7040,15 +7611,21 @@ function answer(i) {
   saveData();
 
   const m = qm(currentChapter.id, qIndex);
-  const chips = m.kp.map(k => `<span class="text-[11px] px-1.5 py-0.5 rounded bg-blue-100 text-blue-700">${k}</span>`).join("");
+  const chips = m.kp.map(k => `<span class="kp-chip">${k}</span>`).join("");
+  document.querySelectorAll(".options > div").forEach((el, k) => {
+    el.classList.add("qopt");
+    if (k === q.ans) el.classList.add("correct");
+    else if (k === i) el.classList.add("wrong");
+    el.style.pointerEvents = "none";
+  });
 
-  tip.className = "space-y-2";
+  tip.className = "space-y-2 mt-1";
   tip.innerHTML = `${ok
       ? `<div class="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">✅ 回答正确，这题的知识点你已经抓住了</div>`
       : `<div class="bg-rose-50 border border-rose-200 rounded-lg p-3 text-sm text-rose-800">❌ 回答错误，正确答案是 ${String.fromCharCode(65 + q.ans)}，先看下面的讲法</div>`}
-    <div class="bg-white border border-slate-200 rounded-lg p-3">
-      <div class="text-[11px] text-slate-400 mb-1">📚 ${m.unit}</div>
-      ${m.src ? `<div class="text-[11px] text-slate-400 mb-1.5">📌 出处：${m.src}</div>` : ""}
+    <div class="ans-card">
+      <div class="text-[10.5px] text-slate-400 mb-1">📚 ${m.unit}</div>
+      ${m.src ? `<div class="ans-src">📌 出处：${m.src}</div>` : ""}
       <div class="flex flex-wrap gap-1 mb-2.5">${chips}</div>
       ${stepsHtml(m)}
       ${trapsHtml(m)}
@@ -7058,10 +7635,8 @@ function answer(i) {
       ${ok ? "" : `<button onclick="gotoWrong('${currentChapter.id}',${qIndex})" class="mt-3 w-full text-xs bg-rose-600 text-white py-2 rounded-lg">去错题本 · 做变式题确认掌握 →</button>`}
     </div>`;
 
-  document.querySelectorAll(".options > div").forEach(el => el.style.pointerEvents = "none");
-
   const nextBtn = document.createElement("button");
-  nextBtn.className = "mt-3 w-full bg-blue-600 text-white py-2 rounded-lg text-sm";
+  nextBtn.className = "mt-3 w-full btn-primary";
   nextBtn.innerText = qIndex + 1 < currentChapter.questions.length ? "下一题" : "完成本节练习";
   nextBtn.onclick = nextQuestion;
   tip.appendChild(nextBtn);
@@ -7106,7 +7681,12 @@ function renderWrongList() {
   const sum = document.getElementById("wrongSummary");
   if (!data.wrongs.length) {
     if (sum) sum.innerHTML = "";
-    w.innerHTML = "<div class='text-sm text-slate-400'>还没有错题，去学习中心做几道题吧。</div>";
+    w.innerHTML = `<div class="empty-state">
+      <div class="empty-ico">🌱</div>
+      <div class="empty-t">错题本还是空的</div>
+      <div class="empty-d">去学习中心做几道随堂练习，做错的题会自动收进来，并配一道变式题等你确认掌握。</div>
+      <button onclick="switchTab('study')" class="empty-btn">去学习中心 →</button>
+    </div>`;
     return;
   }
   const unmastered = data.wrongs.filter(x => !x.mastered).length;
