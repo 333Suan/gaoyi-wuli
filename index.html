@@ -193,6 +193,7 @@
         <div class="bg-white rounded-2xl p-4 mb-4">
           <h3 class="font-semibold mb-3 flex items-center gap-2">📘 知识精讲<span class="text-[11px] font-normal text-slate-400">（老师没讲透的，这里补）</span></h3>
           <div id="dLessons" class="space-y-3"></div>
+          <div id="dFigs" class="space-y-3 mt-4"></div>
           <div class="mt-4 pt-4 border-t border-slate-100">
             <h4 class="font-semibold text-sm flex items-center gap-2 mb-1">🔎 拓展资源<span class="text-[11px] font-normal text-slate-400">（按本章知识点直达，点开就能用）</span></h4>
             <p class="text-[11px] text-slate-400 mb-2">都是公开网站，手机、iPad 都能开；看真实案例、真实地图，比只看课本插图记得牢。</p>
@@ -445,6 +446,7 @@ const POL_RES = [
 const GEO_CHAPTERS = [
 {
   id: "ch1",
+  figs: [{"src": "assets/figs/geo-ch1-layers.webp", "cap": "地球内部圈层（本站绘制示意图）：由外向内为地壳—地幔—外核（液态）—内核（固态）；上地幔顶部的软流层是岩浆主要发源地。"}, {"src": "assets/figs/geo-ch1-space.webp", "cap": "太阳系八大行星（示意图）：由近及远为水星、金星、地球、火星、木星、土星、天王星、海王星；木星、土星体积最大。"}],
   title: "第一章 宇宙中的地球",
   sub: "地球的宇宙环境 · 太阳对地球的影响 · 地球的历史 · 地球的圈层结构",
   sim: "layers",
@@ -503,6 +505,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch2",
+  figs: [{"src": "assets/figs/geo-ch2-atmos.webp", "cap": "大气垂直分层（示意图）：对流层（天气现象集中）→平流层（臭氧层、民航飞行）→高层大气（电离层、极光）。"}, {"src": "assets/figs/geo-ch2-heat.webp", "cap": "大气受热过程（示意图）：太阳短波辐射→地面增温→地面长波辐射→大气逆辐射把热量还给地面，起保温作用。"}],
   title: "第二章 地球上的大气",
   sub: "大气的组成和垂直分层 · 大气受热过程 · 大气运动",
   sim: "heat",
@@ -558,6 +561,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch3",
+  figs: [{"src": "assets/figs/geo-ch3-cycle.webp", "cap": "水循环（示意图）：蒸发—水汽输送—降水—地表径流—下渗—蒸腾。海陆间循环使陆地水不断更新，是最重要的循环。"}],
   title: "第三章 地球上的水",
   sub: "水循环 · 海水的性质 · 海水的运动",
   sim: "water",
@@ -613,6 +617,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch4",
+  figs: [{"src": "assets/figs/geo-ch4-contour.webp", "cap": "等高线地形图（示意图）：闭合圈中心为山峰；等高线向高处凸为山谷、向低处凸为山脊；两山峰之间为鞍部；等高线重合处为陡崖。"}],
   title: "第四章 地貌",
   sub: "常见地貌类型 · 地貌的观察",
   sim: "contour",
@@ -667,6 +672,7 @@ const GEO_CHAPTERS = [
 ,
 {
   id: "ch5",
+  figs: [{"src": "assets/figs/geo-ch5-soil.webp", "cap": "土壤剖面（示意图）：自下而上为母岩层—淀积层—淋溶层—腐殖质层；腐殖质层越厚，土壤越肥沃。"}],
   title: "第五章 植被与土壤",
   sub: "植被 · 土壤",
   sim: "soil",
@@ -718,6 +724,7 @@ const GEO_CHAPTERS = [
 ,
 {
   id: "ch6",
+  figs: [{"src": "assets/figs/geo-ch6-typhoon.webp", "cap": "台风结构（示意图）：中心台风眼无风少云，眼墙风雨最强，外围螺旋雨带一圈圈扫过；台风是强烈发展的热带气旋。"}],
   title: "第六章 自然灾害",
   sub: "气象灾害 · 地质灾害 · 防灾减灾 · 地理信息技术",
   sim: "flood",
@@ -775,6 +782,7 @@ const GEO_CHAPTERS = [
 const HIST_CHAPTERS = [
  {
   "id": "h1",
+  figs: [{"src": "assets/figs/hist-h1-ding.webp", "cap": "后母戊鼎（示意图，非文物照片）：商代青铜礼器，器形厚重、纹饰繁复，是王权与等级制度的物化象征。"}],
   "title": "第1课 中华文明起源与早期国家",
   "sub": "石器时代·私有制与国家·夏商周制度·史料实证",
   "sim": "timeline",
@@ -944,6 +952,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h2",
+  figs: [{"src": "assets/figs/hist-h2-farm.webp", "cap": "铁犁牛耕（示意图）：战国时期铁农具与牛耕推广，私田大量开垦，井田制瓦解，成为变法与百家争鸣的经济根源。"}],
   "title": "第2课 诸侯纷争与变法运动",
   "sub": "春秋战国·铁犁牛耕·商鞅变法·百家争鸣",
   "sim": "timeline",
@@ -1098,6 +1107,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h3",
+  figs: [{"src": "assets/figs/hist-h3-terra.webp", "cap": "秦始皇陵兵马俑（示意图）：规模宏大的地下军阵，反映秦统一后的军事力量与专制皇权的动员能力。"}],
   "title": "第3课 秦统一多民族封建国家的建立",
   "sub": "统一条件·中央集权制度·暴政与速亡",
   "sim": "timeline",
@@ -1247,6 +1257,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h4",
+  figs: [{"src": "assets/figs/hist-h4-zhangqian.webp", "cap": "张骞出使西域（示意图）：张骞“凿空”，开通丝绸之路；前60年设西域都护府，西域正式归属中央政权管辖。"}],
   "title": "第4课 西汉与东汉——统一多民族封建国家的巩固",
   "sub": "文景之治·汉武帝大一统·东汉兴衰·丝绸之路",
   "sim": "timeline",
@@ -1406,6 +1417,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h5",
+  figs: [{"src": "assets/figs/hist-h5-sancai.webp", "cap": "唐三彩骆驼载乐俑（示意图）：胡人乐手、骆驼与丝路意象，直观呈现唐代民族交融与中外交流的盛况。"}],
   "title": "第5—6课 三国两晋南北朝与隋唐盛世",
   "sub": "政权更迭·民族交融·隋统一·贞观开元·安史之乱",
   "sim": "timeline",
@@ -1575,6 +1587,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h6",
+  figs: [{"src": "assets/figs/hist-h6-keju.webp", "cap": "唐代科举考场（示意图）：以考试选官取代门第推荐，扩大统治基础，把选官权收归中央。"}],
   "title": "第7课 隋唐制度的变化与创新",
   "sub": "三省六部·科举制·租庸调与两税法·府兵到募兵",
   "sim": "timeline",
@@ -1729,6 +1742,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h7",
+  figs: [{"src": "assets/figs/hist-h7-qingming.webp", "cap": "《清明上河图》虹桥（示意图）：北宋汴京商铺、酒旗、舟船密集，直观呈现商品经济繁荣与城市生活。"}],
   "title": "第9—11课 辽宋夏金元",
   "sub": "宋初集权·王安石变法·辽夏金元·行省制·宋元经济文化",
   "sim": "timeline",
@@ -1884,6 +1898,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h8",
+  figs: [{"src": "assets/figs/hist-h8-gugong.webp", "cap": "故宫太和殿（示意图）：明清皇权礼制建筑的最高等级，配合内阁、军机处，构成君主专制强化的空间象征。"}],
   "title": "第12—14课 明清君主专制与疆域巩固",
   "sub": "废丞相设内阁·军机处·统一多民族国家·闭关锁国·明清经济文化",
   "sim": "timeline",
@@ -2041,6 +2056,7 @@ const HIST_CHAPTERS = [
 const POL_CHAPTERS = [
  {
   "id": "p1",
+  figs: [{"src": "assets/figs/pol-p1-manifesto.webp", "cap": "《共产党宣言》封面（示意）：1848年发表，标志科学社会主义诞生；两大理论基石是唯物史观和剩余价值学说。"}],
   "title": "第一课 社会主义从空想到科学、从理论到实践的发展",
   "sub": "社会形态演进·空想社会主义·科学社会主义诞生·十月革命",
   "sim": "socstages",
@@ -2192,6 +2208,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p2",
+  figs: [{"src": "assets/figs/pol-p2-boat.webp", "cap": "嘉兴南湖红船（示意）：中共一大在上海开幕、转至嘉兴南湖续会，中国革命从此有了坚强领导核心。"}],
   "title": "第二课 只有社会主义才能救中国",
   "sub": "近代国情·新民主主义革命·社会主义改造·制度确立",
   "sim": "timeline",
@@ -2351,6 +2368,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p3",
+  figs: [{"src": "assets/figs/pol-p3-shenzhen.webp", "cap": "深圳与“拓荒牛”（示意）：改革开放经济特区的代表，印证“改革是社会主义制度的自我完善和发展”。"}],
   "title": "第三课 只有中国特色社会主义才能发展中国",
   "sub": "十一届三中全会·改革开放·理论体系·四个自信",
   "sim": "timeline",
@@ -2515,6 +2533,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p4",
+  figs: [{"src": "assets/figs/pol-p4-timeline.webp", "cap": "“两步走”战略安排（示意）：2020年全面建成小康社会，2035年基本实现现代化，本世纪中叶建成社会主义现代化强国。"}],
   "title": "第四课 只有坚持和发展中国特色社会主义才能实现中华民族伟大复兴",
   "sub": "新时代·主要矛盾·中国梦·两步走·新发展理念",
   "sim": "timeline",
@@ -6891,6 +6910,16 @@ function openChapter(cid) {
   document.getElementById("dTitle").innerText = currentChapter.title;
   document.getElementById("dSub").innerText = currentChapter.sub;
   document.getElementById("dSimTip").innerText = currentChapter.simTip;
+
+  const figs = currentChapter.figs || [];
+  document.getElementById("dFigs").innerHTML = figs.map(f => `
+    <figure class="rounded-xl overflow-hidden border border-slate-200 bg-slate-50">
+      <img src="${f.src}" alt="${f.cap}" loading="lazy" onclick="window.open(this.src,'_blank')" class="w-full h-auto max-h-[60vh] object-contain bg-white cursor-zoom-in block mx-auto">
+      <figcaption class="text-[11px] text-slate-500 leading-relaxed px-3 py-2">🖼️ ${f.cap}</figcaption>
+    </figure>`).join("") + (figs.length ? `
+    <div class="text-[11px] text-slate-500 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 leading-relaxed">
+      📕 想看教材原图/完整讲义：<a href="https://basic.smartedu.cn/tchMaterial" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline">国家中小学智慧教育平台 · 电子课本（PDF）↗</a>，站内切到对应学科、册次即可在线阅读或下载；图片可点开看大图。
+    </div>` : "");
 
   document.getElementById("dLessons").innerHTML = currentChapter.lessons.map((l, i) => `
     <div class="border-l-4 ${l.h.startsWith('⚠️') ? 'border-rose-400 bg-rose-50' : 'border-blue-400 bg-slate-50'} rounded-r-lg p-3">
