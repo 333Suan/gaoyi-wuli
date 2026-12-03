@@ -106,7 +106,7 @@
       <div class="space-y-4">
         <div>
           <label class="block text-sm mb-1">用户名</label>
-          <input id="inpUser" class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="student / admin">
+          <input id="inpUser" class="w-full border border-slate-300 rounded-lg px-3 py-2 outline-none focus:border-blue-500" placeholder="student / admin / test">
         </div>
         <div>
           <label class="block text-sm mb-1">密码</label>
@@ -117,7 +117,8 @@
       </div>
       <div class="mt-5 text-xs text-slate-500 leading-relaxed border-t pt-3">
         学生：student / 123456<br>
-        管理员：admin / admin123
+        管理员：admin / admin123<br>
+        测试账号：test / test123（功能同学生，数据只存本机、不入库）
       </div>
     </div>
   </div>
@@ -340,10 +341,25 @@
 /* =========================================================
    数据层
 ========================================================= */
-const STORAGE_KEY = "wenkeLearnV1";
+const STORAGE_KEY_BASE = "wenkeLearnV1";
+const SESSION_KEY_BASE = "wenkeLearnSession";
+const TEST_STORAGE_KEY = "wenkeLearnV1_test";
+const TEST_SESSION_KEY = "wenkeLearnSession_test";
+let STORAGE_KEY = STORAGE_KEY_BASE;
+let SESSION_KEY = SESSION_KEY_BASE;
+let isTestUser = false;
+// 刷新后若存在测试会话，先切到测试数据域（与正式账号完全隔离）
+try {
+  if (localStorage.getItem(TEST_SESSION_KEY)) {
+    isTestUser = true;
+    STORAGE_KEY = TEST_STORAGE_KEY;
+    SESSION_KEY = TEST_SESSION_KEY;
+  }
+} catch (e) {}
 const DEMO_USERS = [
   { username: "student", password: "123456", role: "student" },
-  { username: "admin",   password: "admin123", role: "admin" }
+  { username: "admin",   password: "admin123", role: "admin" },
+  { username: "test",    password: "test123", role: "student", test: true }
 ];
 
 /* ---------- 通用资源（外链，站内不存视频） ---------- */
@@ -6353,7 +6369,7 @@ const CLOUD_USERS = {
   admin:   { email: "parent@example.com",  role: "parent"  }
 };
 const STATE_ROW = "wenke";              // 文科站单独一行，三科共用一份学情
-const SESSION_KEY = "wenkeLearnSession";
+// SESSION_KEY 已在存储键区声明（正式/测试各一套）
 
 let session = null;                     // {access_token, refresh_token, expires_at, email}
 let syncTimer = null;
@@ -6416,6 +6432,15 @@ function sanitizeWrongs() {
     return !!(c && c.questions[w.qi]);
   });
   return data.wrongs.length !== before;
+}
+
+// 切换正式/测试数据域并重新载入，互不污染
+function loadDataFor(test) {
+  isTestUser = !!test;
+  STORAGE_KEY = test ? TEST_STORAGE_KEY : STORAGE_KEY_BASE;
+  SESSION_KEY = test ? TEST_SESSION_KEY : SESSION_KEY_BASE;
+  data = { records: {}, wrongs: [], learn: {} };
+  loadData();
 }
 
 function loadData() {
@@ -6531,6 +6556,7 @@ async function cloudLoad() {
 }
 
 async function cloudPush(quiet) {
+  if (isTestUser) return;
   if (!CLOUD.enabled || !session || (currentUser && currentUser.role === "admin")) return;
   if (!quiet) setSync("syncing", "⏳ 同步中…");
   await sbRest("/physic_state?on_conflict=student_id", {
@@ -6542,6 +6568,7 @@ async function cloudPush(quiet) {
 }
 
 function schedulePush() {
+  if (isTestUser) { setSync("off", "🧪 测试 · 仅本机"); return; }
   if (!CLOUD.enabled || !session || (currentUser && currentUser.role === "admin")) return;
   if (!document.getElementById("syncBadge")) return;
   setSync("syncing", "⏳ 同步中…");
@@ -6554,6 +6581,7 @@ function schedulePush() {
 
 // 登录后对齐云端：学生合并本机+云端再推上去；家长只读云端
 async function syncOnLogin() {
+  if (isTestUser) { setSync("off", "🧪 测试 · 仅本机"); return; }
   if (!CLOUD.enabled) { setSync("off", "仅本机"); return; }
   if (!session) { setSync("offline", "离线：本机数据"); return; }
   setSync("syncing", "⏳ 读取云端…");
@@ -6591,6 +6619,16 @@ async function login() {
   const m = DEMO_USERS.find(x => x.username === u && x.password === p);
   if (!m) { err.innerText = "用户名或密码错误"; err.classList.remove("hidden"); return; }
 
+  // 测试账号：切到独立本地数据域，不登录云端、不写入数据库
+  if (m.test) {
+    loadDataFor(true);
+    localStorage.setItem(TEST_SESSION_KEY, JSON.stringify({ test: true, username: m.username }));
+    session = null;
+    await applySignedIn(m);
+    return;
+  }
+  loadDataFor(false);
+
   // 先本地校验（离线也能进），再用同一组账号换云端 token
   const cu = CLOUD_USERS[m.username];
   if (CLOUD.enabled && cu) {
@@ -6616,7 +6654,7 @@ async function applySignedIn(m) {
   const isAdmin = m.role === "admin";
   document.getElementById("loginPanel").classList.add("hidden");
   document.getElementById("mainPanel").classList.remove("hidden");
-  document.getElementById("userInfo").innerText = m.username + "（" + (isAdmin ? "管理员" : "学生") + "）";
+  document.getElementById("userInfo").innerText = m.username + "（" + (isAdmin ? "管理员" : (isTestUser ? "测试账号 · 仅本机" : "学生")) + "）";
   document.getElementById("appTitle").innerText = isAdmin ? "高一文科 · 学情后台" : "高一文科 · " + SUBJECTS[curSubject].name;
   // 管理员只看学情后台，学生看学习中心 + 错题本
   document.getElementById("tab-admin").classList.toggle("hidden", !isAdmin);
@@ -6642,6 +6680,13 @@ async function applySignedIn(m) {
 
 // 刷新页面后凭 refresh_token 自动恢复登录，省得每次重输
 async function restoreSession() {
+  try {
+    if (localStorage.getItem(TEST_SESSION_KEY)) {
+      loadDataFor(true);
+      const tm = DEMO_USERS.find(u => u.test);
+      if (tm) { await applySignedIn(tm); return; }
+    }
+  } catch (e) {}
   if (!CLOUD.enabled) return;
   try {
     const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -6661,7 +6706,15 @@ function logout() {
   currentUser = null;
   clearTimeout(syncTimer);
   session = null;
-  localStorage.removeItem(SESSION_KEY);
+  try {
+    if (isTestUser) localStorage.removeItem(TEST_SESSION_KEY);
+    else localStorage.removeItem(SESSION_KEY);
+  } catch (e) {}
+  isTestUser = false;
+  STORAGE_KEY = STORAGE_KEY_BASE;
+  SESSION_KEY = SESSION_KEY_BASE;
+  data = { records: {}, wrongs: [], learn: {} };
+  loadData();
   setSync("off", "仅本机");
   document.getElementById("loginPanel").classList.remove("hidden");
   document.getElementById("mainPanel").classList.add("hidden");
@@ -7352,6 +7405,15 @@ function redoToVariant() {
    学情后台
 ========================================================= */
 function renderAdmin() {
+  if (isTestUser) {
+    // 测试账号不进入学情统计（正常入口也不会显示后台页签）
+    ["sTotal", "sRate", "sWrong", "sWeak", "sTime", "sMastered"].forEach(id => {
+      const el = document.getElementById(id); if (el) el.innerText = id === "sMastered" ? "0 / 0 题" : "0";
+    });
+    document.getElementById("chapterStat").innerHTML = "<div class='text-sm text-slate-400'>测试账号数据不计入学情统计（仅存本机，管理员端不可见）</div>";
+    document.getElementById("adminWrongList").innerHTML = "<div class='text-sm text-slate-400'>暂无错题记录</div>";
+    return;
+  }
   let total = 0, correct = 0;
   Object.values(data.records).forEach(r => { total += r.total; correct += r.correct; });
   document.getElementById("sTotal").innerText = total;
