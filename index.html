@@ -85,6 +85,14 @@
       #dLessons > *, #dLessons > * + * { margin-top: 0 !important; }
     }
 
+    @media (max-width:719px){
+      .kn-card.has-fig.wide-fig{padding-left:0;padding-right:0;}
+      .kn-card.has-fig.wide-fig .kn-main{padding-left:17px;padding-right:15px;}
+      .kn-card.has-fig.wide-fig .kn-fig{border-left:0;border-right:0;border-radius:0;margin-top:12px!important;}
+      .kn-card.has-fig.wide-fig .kn-fig img{width:100%;}
+      .kn-fig figcaption{font-size:12px;padding:9px 12px;}
+    }
+
     @media print {
       @page { margin: 14mm; }
       body { background: #fff !important; }
@@ -961,7 +969,7 @@ const POL_RES = [
 const GEO_CHAPTERS = [
 {
   id: "ch1",
-  figs: [{"src": "assets/figs/geo-ch1-layers.webp", "cap": "地球内部圈层（本站绘制示意图）：由外向内为地壳—地幔—外核（液态）—内核（固态）；上地幔顶部的软流层是岩浆主要发源地。", "at": 5}, {"src": "assets/figs/geo-ch1-space.webp", "cap": "太阳系八大行星（示意图）：图中由近及远依次标注水星、金星、地球、火星、木星、土星、天王星、海王星；木星、土星体积最大。", "at": 0, "wide": true}],
+  figs: [{"src": "assets/figs/geo-ch1-space.webp","cap": "太阳系八大行星（示意图）：图中由近及远依次标注水星、金星、地球、火星、木星、土星、天王星、海王星；木星、土星体积最大。","at": 0,"wide": true},{"src": "assets/figs/geo-ch1-sun.webp","cap": "太阳大气三层（示意图）：由内向外为光球层、色球层、日冕层；黑子、耀斑、日冕物质抛射分别对应三层活动。","at": 3,"wide": true},{"src": "assets/figs/geo-ch1-layers.webp","cap": "地球内部圈层（本站绘制示意图）：由外向内为地壳—地幔—外核（液态）—内核（固态）；上地幔顶部的软流层是岩浆主要发源地。","at": 5}],
   title: "第一章 宇宙中的地球",
   sub: "地球的宇宙环境 · 太阳对地球的影响 · 地球的历史 · 地球的圈层结构",
   sim: "layers",
@@ -1020,7 +1028,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch2",
-  figs: [{"src": "assets/figs/geo-ch2-atmos.webp", "cap": "大气垂直分层（示意图）：对流层（天气现象集中）→平流层（臭氧层、民航飞行）→高层大气（电离层、极光）。", "at": 0}, {"src": "assets/figs/geo-ch2-heat.webp", "cap": "大气受热过程（示意图）：太阳短波辐射→地面增温→地面长波辐射→大气逆辐射把热量还给地面，起保温作用。", "at": 2}],
+  figs: [{"src": "assets/figs/geo-ch2-atmos.webp","cap": "大气垂直分层（示意图）：对流层（天气现象集中）→平流层（臭氧层、民航飞行）→高层大气（电离层、极光）。","at": 0},{"src": "assets/figs/geo-ch2-heat.webp","cap": "大气受热过程（示意图）：太阳短波辐射→地面增温→地面长波辐射→大气逆辐射把热量还给地面，起保温作用。","at": 2},{"src": "assets/figs/geo-ch2-wind.webp","cap": "热力环流（示意图）：地面受热处空气上升，近地面形成低压；冷却处空气下沉，近地面形成高压；同一水平面气压差驱动风。","at": 4,"wide": true}],
   title: "第二章 地球上的大气",
   sub: "大气的组成和垂直分层 · 大气受热过程 · 大气运动",
   sim: "heat",
@@ -1076,7 +1084,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch3",
-  figs: [{"src": "assets/figs/geo-ch3-cycle.webp", "cap": "水循环（示意图）：蒸发—水汽输送—降水—地表径流—下渗—蒸腾。海陆间循环使陆地水不断更新，是最重要的循环。", "at": 0}],
+  figs: [{"src": "assets/figs/geo-ch3-cycle.webp","cap": "水循环（示意图）：蒸发—水汽输送—降水—地表径流—下渗—蒸腾。海陆间循环使陆地水不断更新，是最重要的循环。","at": 0},{"src": "assets/figs/geo-ch3-temp.webp","cap": "海水温度与盐度随纬度变化（示意图）：温度由低纬向高纬递减；盐度在副热带海域出现峰值，赤道因降水多而偏低。","at": 3,"wide": true},{"src": "assets/figs/geo-ch3-currents.webp","cap": "世界洋流与四大渔场（示意图）：暖流增温增湿，寒流降温减湿；寒暖流交汇或上升流处形成渔场。","at": 5,"wide": true}],
   title: "第三章 地球上的水",
   sub: "水循环 · 海水的性质 · 海水的运动",
   sim: "water",
@@ -1132,7 +1140,7 @@ const GEO_CHAPTERS = [
 },
 {
   id: "ch4",
-  figs: [{"src": "assets/figs/geo-ch4-contour.webp", "cap": "等高线地形图（示意图）：闭合圈中心为山峰；等高线向高处凸为山谷、向低处凸为山脊；两山峰之间为鞍部；等高线重合处为陡崖。", "at": 4}],
+  figs: [{"src": "assets/figs/geo-ch4-karst.webp","cap": "喀斯特地貌（示意图）：可溶性岩石遇流水与二氧化碳发生溶蚀，地表形成峰林、洼地、落水洞，地下形成溶洞、石钟乳、石笋与地下河。","at": 0,"wide": true},{"src": "assets/figs/geo-ch4-river.webp","cap": "河流地貌（示意图）：上游以下切为主形成V形谷；中游侧蚀使河道弯曲，凹岸侵蚀、凸岸堆积；下游流速减慢形成三角洲。","at": 1,"wide": true},{"src": "assets/figs/geo-ch4-wind.webp","cap": "风沙地貌（示意图）：风蚀形成风蚀蘑菇、雅丹；风积形成沙丘，迎风坡缓、背风坡陡。","at": 2,"wide": true},{"src": "assets/figs/geo-ch4-coast.webp","cap": "海岸地貌（示意图）：基岩海岸受海浪侵蚀形成海蚀崖、海蚀柱、海蚀拱桥；砂质海岸堆积形成沙滩、沙嘴。","at": 3,"wide": true},{"src": "assets/figs/geo-ch4-contour.webp","cap": "等高线地形图（示意图）：闭合圈中心为山峰；等高线向高处凸为山谷、向低处凸为山脊；两山峰之间为鞍部；等高线重合处为陡崖。","at": 4}],
   title: "第四章 地貌",
   sub: "常见地貌类型 · 地貌的观察",
   sim: "contour",
@@ -1195,7 +1203,7 @@ const GEO_CHAPTERS = [
 ,
 {
   id: "ch5",
-  figs: [{"src": "assets/figs/geo-ch5-soil.webp", "cap": "土壤剖面（示意图）：自下而上为母岩层—淀积层—淋溶层—腐殖质层；腐殖质层越厚，土壤越肥沃。", "at": 3}],
+  figs: [{"src": "assets/figs/geo-ch5-vegetation.webp","cap": "山地植被垂直带（示意图）：从山麓到山顶，热量与水分随海拔变化，植被依次更替；同一座山不同坡向也不一样。","at": 0,"wide": true},{"src": "assets/figs/geo-ch5-soil.webp","cap": "土壤剖面（示意图）：自上而下为枯枝落叶层（有机层）—淋溶层—淀积层—母岩层；有机质层越厚，土壤越肥沃。","at": 3},{"src": "assets/figs/geo-ch5-soil-factors.webp","cap": "土壤形成因素（示意图）：气候、生物、母质、地形、时间共同作用；生物是最活跃的因素。","at": 4,"wide": true}],
   title: "第五章 植被与土壤",
   sub: "植被 · 土壤",
   sim: "soil",
@@ -1247,7 +1255,7 @@ const GEO_CHAPTERS = [
 ,
 {
   id: "ch6",
-  figs: [{"src": "assets/figs/geo-ch6-typhoon.webp", "cap": "台风结构（示意图）：中心台风眼无风少云，眼墙风雨最强，外围螺旋雨带一圈圈扫过；台风是强烈发展的热带气旋。", "at": 0}],
+  figs: [{"src": "assets/figs/geo-ch6-typhoon.webp","cap": "台风结构（示意图）：中心台风眼无风少云，眼墙风雨最强，外围螺旋雨带一圈圈扫过；台风是强烈发展的热带气旋。","at": 0},{"src": "assets/figs/geo-ch6-cold.webp","cap": "寒潮路径（示意图）：冷空气从西伯利亚、蒙古南下，分三条路径影响我国；降温、大风、雨雪、沙尘是主要影响。","at": 2,"wide": true},{"src": "assets/figs/geo-ch6-chain.webp","cap": "地震灾害链（示意图）：地震动 → 房屋倒塌/滑坡 → 堰塞湖/泥石流 → 次生灾害；一次震动会触发一连串灾害。","at": 3,"wide": true}],
   title: "第六章 自然灾害",
   sub: "气象灾害 · 地质灾害 · 防灾减灾 · 地理信息技术",
   sim: "flood",
@@ -1305,7 +1313,7 @@ const GEO_CHAPTERS = [
 const HIST_CHAPTERS = [
  {
   "id": "h1",
-  figs: [{"src": "assets/figs/hist-h1-ding.webp", "cap": "后母戊鼎（示意图，非文物照片）：商代青铜礼器，器形厚重、纹饰繁复，是王权与等级制度的物化象征。", "at": 3}],
+  figs: [{"src": "assets/figs/hist-h1-feudal.webp","cap": "分封制与宗法制（示意图）：天子—诸侯—卿大夫—士层层分封；嫡长子继承制把“封地”与“继承”咬合在一起。","at": 2,"wide": true},{"src": "assets/figs/hist-h1-ding.webp","cap": "后母戊鼎（示意图，非文物照片）：商代青铜礼器，器形厚重、纹饰繁复，是王权与等级制度的物化象征。","at": 3},{"src": "assets/figs/hist-h1-evidence.webp","cap": "四件出土材料（示意图，非文物照片）：良渚古城、陶寺观象台、二里头宫殿、甲骨文分别证明公共权力、历法祭祀、王权中心与文字成熟。","at": 4,"wide": true}],
   "title": "第1课 中华文明起源与早期国家",
   "sub": "石器时代·私有制与国家·夏商周制度·史料实证",
   "sim": "timeline",
@@ -1475,7 +1483,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h2",
-  figs: [{"src": "assets/figs/hist-h2-farm.webp", "cap": "铁犁牛耕（示意图）：战国时期铁农具与牛耕推广，私田大量开垦，井田制瓦解，成为变法与百家争鸣的经济根源。", "at": 1}],
+  figs: [{"src": "assets/figs/hist-h2-farm.webp","cap": "铁犁牛耕（示意图）：战国时期铁农具与牛耕推广，私田大量开垦，井田制瓦解，成为变法与百家争鸣的经济根源。","at": 1},{"src": "assets/figs/hist-h2-reform.webp","cap": "商鞅变法（示意图）：以富国强兵为目标，废井田、奖励军功、推行县制、统一度量衡四根支柱。","at": 2,"wide": true},{"src": "assets/figs/hist-h2-schools.webp","cap": "百家争鸣（示意图）：儒、道、法、墨四家主张对照；“怎么说”之前先看“站在谁的立场”。","at": 3,"wide": true}],
   "title": "第2课 诸侯纷争与变法运动",
   "sub": "春秋战国·铁犁牛耕·商鞅变法·百家争鸣",
   "sim": "timeline",
@@ -1630,7 +1638,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h3",
-  figs: [{"src": "assets/figs/hist-h3-terra.webp", "cap": "秦始皇陵兵马俑（示意图）：规模宏大的地下军阵，反映秦统一后的军事力量与专制皇权的动员能力。", "at": 0}],
+  figs: [{"src": "assets/figs/hist-h3-terra.webp","cap": "秦始皇陵兵马俑（示意图）：规模宏大的地下军阵，反映秦统一后的军事力量与专制皇权的动员能力。","at": 0},{"src": "assets/figs/hist-h3-central.webp","cap": "秦中央集权（示意图）：皇帝之下设三公，地方推行郡县制，郡县长官由皇帝任免、不能世袭。","at": 1,"wide": true},{"src": "assets/figs/hist-h3-junxian.webp","cap": "分封制与郡县制对比（示意图）：分封按血缘、诸侯世袭；郡县按地域、长官由皇帝任免，中央垂直管理。","at": 2,"wide": true},{"src": "assets/figs/hist-h3-map.webp","cap": "秦疆域四至（示意图，只标方位，不作疆界复原）：北修长城、南凿灵渠、西控陇西、东临东海；统一多民族国家的空间框架由此奠定。","at": 4,"wide": true}],
   "title": "第3课 秦统一多民族封建国家的建立",
   "sub": "统一条件·中央集权制度·暴政与速亡",
   "sim": "timeline",
@@ -1780,7 +1788,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h4",
-  figs: [{"src": "assets/figs/hist-h4-zhangqian.webp", "cap": "张骞出使西域（示意图）：张骞“凿空”，开通丝绸之路；前60年设西域都护府，西域正式归属中央政权管辖。", "at": 3}],
+  figs: [{"src": "assets/figs/hist-h4-measures.webp","cap": "汉武帝大一统（示意图）：推恩令、刺史、盐铁官营、统一铸币、尊崇儒术、北击匈奴，六招拧成一股绳。","at": 1,"wide": true},{"src": "assets/figs/hist-h4-easthan.webp","cap": "东汉兴衰（示意图）：光武中兴、明章之治之后，外戚与宦官交替专权，黄巾起义动摇统治。","at": 2,"wide": true},{"src": "assets/figs/hist-h4-zhangqian.webp","cap": "张骞出使西域（示意图）：张骞“凿空”，开通丝绸之路；前60年设西域都护府，西域正式归属中央政权管辖。","at": 3}],
   "title": "第4课 西汉与东汉——统一多民族封建国家的巩固",
   "sub": "文景之治·汉武帝大一统·东汉兴衰·丝绸之路",
   "sim": "timeline",
@@ -1940,7 +1948,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h5",
-  figs: [{"src": "assets/figs/hist-h5-sancai.webp", "cap": "唐三彩骆驼载乐俑（示意图）：胡人乐手、骆驼与丝路意象，直观呈现唐代民族交融与中外交流的盛况。", "at": 4}],
+  figs: [{"src": "assets/figs/hist-h5-reform.webp","cap": "孝文帝改革（示意图）：迁都洛阳、改汉姓、穿汉服说汉话、通婚姻；胡汉双向影响，不是单向“汉化”。","at": 0,"wide": true},{"src": "assets/figs/hist-h5-canal.webp","cap": "隋大运河（示意图）：以洛阳为中心，永济渠、通济渠、邗沟、江南河四段连通涿郡—洛阳—淮水—江都—余杭；长安城坊市分开。","at": 2,"wide": true},{"src": "assets/figs/hist-h5-sancai.webp","cap": "唐三彩骆驼载乐俑（示意图）：胡人乐手、骆驼与丝路意象，直观呈现唐代民族交融与中外交流的盛况。","at": 4}],
   "title": "第5—6课 三国两晋南北朝与隋唐盛世",
   "sub": "政权更迭·民族交融·隋统一·贞观开元·安史之乱",
   "sim": "timeline",
@@ -2110,7 +2118,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h6",
-  figs: [{"src": "assets/figs/hist-h6-keju.webp", "cap": "唐代科举考场（示意图）：以考试选官取代门第推荐，扩大统治基础，把选官权收归中央。", "at": 1}],
+  figs: [{"src": "assets/figs/hist-h6-three.webp","cap": "三省六部（示意图）：中书省起草、门下省审核、尚书省执行，下设六部分工；相权一分为三，最终决策权归皇帝。","at": 0,"wide": true},{"src": "assets/figs/hist-h6-keju.webp","cap": "唐代科举考场（示意图）：以考试选官取代门第推荐，扩大统治基础，把选官权收归中央。","at": 1},{"src": "assets/figs/hist-h6-tax.webp","cap": "租庸调与两税法（示意图）：前期按人丁征税，后期按资产、田亩征税；人身控制放松，征税标准转向财产。","at": 3,"wide": true}],
   "title": "第7课 隋唐制度的变化与创新",
   "sub": "三省六部·科举制·租庸调与两税法·府兵到募兵",
   "sim": "timeline",
@@ -2265,7 +2273,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h7",
-  figs: [{"src": "assets/figs/hist-h7-qingming.webp", "cap": "《清明上河图》虹桥（示意图）：北宋汴京商铺、酒旗、舟船密集，直观呈现商品经济繁荣与城市生活。", "at": 3}],
+  figs: [{"src": "assets/figs/hist-h7-yuan.webp","cap": "元朝行省（示意图）：中书省直辖“腹里”，另设十个行省；宣政院辖地管理西藏，澎湖巡检司管理澎湖、台湾。","at": 2,"wide": true},{"src": "assets/figs/hist-h7-qingming.webp","cap": "《清明上河图》虹桥（示意图）：北宋汴京商铺、酒旗、舟船密集，直观呈现商品经济繁荣与城市生活。","at": 3},{"src": "assets/figs/hist-h7-culture.webp","cap": "宋元文化（示意图）：活字印刷、指南针、火药三项技术，既是科技高峰，也推动了世界历史进程。","at": 4,"wide": true}],
   "title": "第9—11课 辽宋夏金元",
   "sub": "宋初集权·王安石变法·辽夏金元·行省制·宋元经济文化",
   "sim": "timeline",
@@ -2421,7 +2429,7 @@ const HIST_CHAPTERS = [
  },
  {
   "id": "h8",
-  figs: [{"src": "assets/figs/hist-h8-gugong.webp", "cap": "故宫太和殿（示意图）：明清皇权礼制建筑的最高等级，配合内阁、军机处，构成君主专制强化的空间象征。", "at": 0}],
+  figs: [{"src": "assets/figs/hist-h8-gugong.webp","cap": "故宫太和殿（示意图）：明清皇权礼制建筑的最高等级，配合内阁、军机处，构成君主专制强化的空间象征。","at": 0},{"src": "assets/figs/hist-h8-power.webp","cap": "明清皇权（示意图）：明朝废丞相、设内阁票拟；清朝设军机处跪受笔录；君主专制达到顶峰。","at": 1,"wide": true},{"src": "assets/figs/hist-h8-qing.webp","cap": "清朝疆域治理（示意图）：台湾府、驻藏大臣、伊犁将军、理藩院、改土归流五套办法，因地制宜，加强中央对边疆控制。","at": 2,"wide": true}],
   "title": "第12—14课 明清君主专制与疆域巩固",
   "sub": "废丞相设内阁·军机处·统一多民族国家·闭关锁国·明清经济文化",
   "sim": "timeline",
@@ -2579,7 +2587,7 @@ const HIST_CHAPTERS = [
 const POL_CHAPTERS = [
  {
   "id": "p1",
-  figs: [{"src": "assets/figs/pol-p1-manifesto.webp", "cap": "《共产党宣言》封面（示意）：1848年发表，标志科学社会主义诞生；两大理论基石是唯物史观和剩余价值学说。", "at": 4}],
+  figs: [{"src": "assets/figs/pol-p1-stages.webp","cap": "社会形态更替（示意图）：原始社会—奴隶社会—封建社会—资本主义社会—社会主义社会；生产力决定生产关系。","at": 0,"wide": true},{"src": "assets/figs/pol-p1-utopia.webp","cap": "空想社会主义与科学社会主义（示意图）：空想看到弊病但找不到现实力量；科学社会主义用唯物史观和剩余价值学说找到无产阶级。","at": 3,"wide": true},{"src": "assets/figs/pol-p1-manifesto.webp","cap": "《共产党宣言》封面（示意）：1848年发表，标志科学社会主义诞生；两大理论基石是唯物史观和剩余价值学说。","at": 4}],
   "title": "第一课 社会主义从空想到科学、从理论到实践的发展",
   "sub": "社会形态演进·空想社会主义·科学社会主义诞生·十月革命",
   "sim": "socstages",
@@ -2731,7 +2739,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p2",
-  figs: [{"src": "assets/figs/pol-p2-boat.webp", "cap": "嘉兴南湖红船（示意）：中共一大在上海开幕、转至嘉兴南湖续会，中国革命从此有了坚强领导核心。", "at": 2}],
+  figs: [{"src": "assets/figs/pol-p2-situation.webp","cap": "近代中国国情（示意图）：半殖民地半封建社会，两对主要矛盾、两大历史任务；先解决“挨打”，再解决“挨饿”。","at": 0,"wide": true},{"src": "assets/figs/pol-p2-boat.webp","cap": "嘉兴南湖红船（示意）：中共一大在上海开幕、转至嘉兴南湖续会，中国革命从此有了坚强领导核心。","at": 2},{"src": "assets/figs/pol-p2-transform.webp","cap": "一化三改（示意图）：社会主义工业化是主体，农业、手工业、资本主义工商业三大改造是两翼；和平赎买是创举。","at": 3,"wide": true}],
   "title": "第二课 只有社会主义才能救中国",
   "sub": "近代国情·新民主主义革命·社会主义改造·制度确立",
   "sim": "timeline",
@@ -2891,7 +2899,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p3",
-  figs: [{"src": "assets/figs/pol-p3-shenzhen.webp", "cap": "深圳与“拓荒牛”（示意）：改革开放经济特区的代表，印证“改革是社会主义制度的自我完善和发展”。", "at": 1}],
+  figs: [{"src": "assets/figs/pol-p3-timeline.webp","cap": "改革开放关键节点（示意图）：1978十一届三中全会、1980经济特区、1992南方谈话、2001加入WTO、2012新时代。","at": 0,"wide": true},{"src": "assets/figs/pol-p3-shenzhen.webp","cap": "深圳与“拓荒牛”（示意）：改革开放经济特区的代表，印证“改革是社会主义制度的自我完善和发展”。","at": 1},{"src": "assets/figs/pol-p3-theory.webp","cap": "中国特色社会主义理论体系（示意图）：邓小平理论、“三个代表”、科学发展观、习近平新时代中国特色社会主义思想，一层回答一层问题。","at": 2,"wide": true}],
   "title": "第三课 只有中国特色社会主义才能发展中国",
   "sub": "十一届三中全会·改革开放·理论体系·四个自信",
   "sim": "timeline",
@@ -3056,7 +3064,7 @@ const POL_CHAPTERS = [
  },
  {
   "id": "p4",
-  figs: [{"src": "assets/figs/pol-p4-timeline.webp", "cap": "“两步走”战略安排（示意）：2020年全面建成小康社会，2035年基本实现现代化，本世纪中叶建成社会主义现代化强国。", "at": 2}],
+  figs: [{"src": "assets/figs/pol-p4-contradiction.webp","cap": "新时代主要矛盾（示意图）：人民日益增长的美好生活需要和不平衡不充分的发展之间的矛盾；解决路径是高质量发展。","at": 0,"wide": true},{"src": "assets/figs/pol-p4-timeline.webp","cap": "“两步走”战略安排（示意）：2020年全面建成小康社会，2035年基本实现现代化，本世纪中叶建成社会主义现代化强国。","at": 2},{"src": "assets/figs/pol-p4-five.webp","cap": "新发展理念（示意图）：创新、协调、绿色、开放、共享，五个理念一起推动高质量发展。","at": 4,"wide": true}],
   "title": "第四课 只有坚持和发展中国特色社会主义才能实现中华民族伟大复兴",
   "sub": "新时代·主要矛盾·中国梦·两步走·新发展理念",
   "sim": "timeline",
@@ -7504,7 +7512,7 @@ function openChapter(cid) {
     const fig = figs.find(f => f && f.at === i);
     const figHtml = fig ? `
       <figure class="kn-fig${fig.wide ? " wide" : ""}">
-        <img src="${fig.src}" alt="${fig.cap}" loading="lazy" onclick="window.open(this.src,'_blank')">
+        <img src="${fig.src}" alt="${fig.cap}" title="点击看大图" loading="lazy" onclick="window.open(this.src,'_blank')">
         <figcaption><span class="fc-ico">🖼️</span><span>${fig.cap}</span></figcaption>
       </figure>` : "";
     return `
